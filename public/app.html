@@ -73,7 +73,7 @@ si:{title:"මගේ මුදල්",home:"මුල් පිටුව",budget
 const KEY="mymoney1",blank=()=>({lang:"en",tx:[],budget:0,goals:[],loans:[],dues:[],people:[],plan:[],staff:[],work:[]});
 let S=blank();try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 const pad=n=>String(n).padStart(2,"0"),ym=d=>d.getFullYear()+"-"+pad(d.getMonth()+1),today=()=>ym(new Date())+"-"+pad(new Date().getDate());
-let tab="home",month=ym(new Date()),type="expense",client=null,newClient=false,dueOpen=false,rp="day",staffSel=null;
+let tab="home",month=ym(new Date()),type="expense",client=null,newClient=false,newDue=false,dueOpen=false,rp="day",staffSel=null;
 const ck=n=>String(n).trim().replace(/\s+/g," ").toLowerCase();
 const PAL=["#e6194b","#2f80ed","#1f9d55","#e67e22","#9b51e0","#0097a7","#d63384","#a0722a","#6c7a1f","#5c6bc0"];
 const person=k=>S.people.find(p=>ck(p.name)===k);
@@ -97,6 +97,7 @@ const duePanel=()=>{
  const rows=(dueOpen?open:open.slice(0,3)).map(d=>`<div class="row"><div>${big(d.name)}${d.event?`<small>${tint(d.name,d.event)}</small>`:""}<small>${esc(d.date)} ${d.date<today()?`<span class="out">${t("overdue")}</span>`:""}</small><b>${rs(d.amount)}</b></div><div class="acts">${btn("got",d.id,t("got"))}</div></div>`).join("");
  return card(t("duePanel"),`<div class="grid">${stat(t("pending"),sum(open),"")}${stat(t("overdue"),sum(late),"out")}</div>`+rows+(open.length>3?`<p><button type="button" data-a="toggleDue" style="width:100%" aria-expanded="${dueOpen}">${dueOpen?"▲ "+t("showLess"):"▼ "+t("showAll")+" ("+open.length+")"}</button></p>`:""))};
 const addDueCard=(name="")=>card(t("addDue"),`<form data-f="due"><input name="name" list="names" placeholder="${t("from")}" aria-label="${t("from")}" value="${esc(name)}" autocomplete="off" required><datalist id="names">${clients().map(x=>`<option value="${esc(x.name)}">`).join("")}</datalist>${inp("event",t("event"))}${inp("amount",t("amount"),"number")}${inp("date",t("date"),"date",today())}<button class="main">${t("add")}</button></form>`);
+const fab=(act,label)=>`<div style="height:72px"></div><button type="button" class="fab" data-a="${act}" aria-label="${label}" title="${label}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`;
 const colorInput=v=>`<label>${t("colour")}<input type="color" name="color" value="${v}" style="height:48px;padding:4px"></label>`;
 const clients=()=>{const m=new Map();S.people.forEach(p=>m.set(ck(p.name),{key:ck(p.name),name:p.name,all:[]}));S.dues.forEach(d=>{const k=ck(d.name);if(!m.has(k))m.set(k,{key:k,name:d.name,all:[]});m.get(k).all.push(d)});return[...m.values()].map(c=>({...c,paid:sum(c.all.filter(d=>d.done)),open:sum(c.all.filter(d=>!d.done))})).sort((a,b)=>b.open-a.open||a.name.localeCompare(b.name))};
 const t=k=>T[S.lang][k],$=id=>document.getElementById(id);
@@ -218,14 +219,15 @@ due(){
  const events=all=>{const m=new Map();all.forEach(d=>{const k=ck(d.event||"");if(!m.has(k))m.set(k,[]);m.get(k).push(d)});return[...m.values()].filter(a=>a.some(d=>!d.done)).map(a=>`<div class="row"><div>${tint(a[0].name,a[0].event||t("noEvent"))}<small>${t("pending")}: ${rs(sum(a.filter(d=>!d.done)))}</small></div></div>`).join("")};
  const nameForm=()=>`<form data-f="client">${inp("name",t("cname"))}${colorInput(freeColor())}<button class="main">${t("saveBtn")}</button></form>`;
  const list=clients(),c=list.find(x=>x.key===client);
+ if(c&&newDue)return `<p>${btn("backdue","","← "+t("back"))}</p>`+card(t("addDue"),`<p style="margin:0 0 10px">${big(c.name)}</p><form data-f="due"><input type="hidden" name="name" value="${esc(c.name)}">${inp("event",t("event"))}${inp("amount",t("amount"),"number")}${inp("date",t("date"),"date",today())}<button class="main">${t("add")}</button></form>`);
  if(newClient)return `<p>${btn("back","","← "+t("back"))}</p>`+card(t("addClient"),nameForm());
  const form=name=>card(t("addDue"),`<form data-f="due"><input name="name" list="names" placeholder="${t("from")}" aria-label="${t("from")}" value="${esc(name)}" autocomplete="off"><datalist id="names">${list.map(x=>`<option value="${esc(x.name)}">`).join("")}</datalist>${inp("event",t("event"))}${inp("amount",t("amount"),"number")}${inp("date",t("date"),"date",today())}<button class="main">${t("add")}</button></form>`);
- if(c)return `<p>${btn("back","","← "+t("back"))}</p>`+clientCard(c,"section")+card(t("editClient"),`<form data-f="color"><input name="name" aria-label="${t("cname")}" value="${esc(c.name)}" required>${colorInput(person(c.key)?.color)}<button class="main">${t("saveBtn")}</button></form>`)+(c.all.length?"":`<p>${btn("dclient",esc(c.key),t("del"))}</p>`)+card(t("events"),events(c.all)||none())+card(t("pending"),[...c.all].filter(d=>!d.done).sort(byDate).map(row).join("")||none())+form(c.name);
+ if(c)return `<p>${btn("back","","← "+t("back"))}</p>`+clientCard(c,"section")+card(t("editClient"),`<form data-f="color"><input name="name" aria-label="${t("cname")}" value="${esc(c.name)}" required>${colorInput(person(c.key)?.color)}<button class="main">${t("saveBtn")}</button></form>`)+(c.all.length?"":`<p>${btn("dclient",esc(c.key),t("del"))}</p>`)+card(t("events"),events(c.all)||none())+card(t("pending"),[...c.all].filter(d=>!d.done).sort(byDate).map(row).join("")||none())+fab("newdue",t("addDue"));
  const open=S.dues.filter(d=>!d.done).sort(byDate);
  return card(t("pending"),`<div class="big">${rs(sum(open))}</div>`+(open.map(row).join("")||none()))
  +`<h2 class="sec">${t("clients")}</h2>`+(list.map(x=>clientCard(x,"button",`type="button" data-a="client" data-id="${esc(x.key)}"`)).join("")||none())
  +form("")
- +`<div style="height:72px"></div><button type="button" class="fab" data-a="newclient" aria-label="${t("addClient")}" title="${t("addClient")}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`;
+ +fab("newclient",t("addClient"));
 }};
 
 V.staff=function(){
@@ -301,7 +303,7 @@ document.addEventListener("submit",e=>{
  if(f==="plan"){S.plan.push({id,name,amount:a,date});month=date.slice(0,7)}
  if(f==="goal")S.goals.push({id,name,target:a,saved:0});
  if(f==="loan")S.loans.push({id,name,kind:d.kind,amount:a,paid:0});
- if(f==="due")S.dues.push({id,name,event:(d.event||"").trim(),amount:a,date});
+ if(f==="due"){S.dues.push({id,name,event:(d.event||"").trim(),amount:a,date});newDue=false}
  save();render();
 });
 document.addEventListener("change",e=>{
@@ -317,7 +319,7 @@ document.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
  if(b.id==="theme"){S.theme=isDark()?"light":"dark";save();return paintTheme()}
  if(b.id==="lang"){S.lang=S.lang==="en"?"si":"en";save();return render()}
- if(b.dataset.tab){tab=b.dataset.tab;client=null;newClient=false;staffSel=null;scrollTo(0,0);return render()}
+ if(b.dataset.tab){tab=b.dataset.tab;client=null;newClient=false;newDue=false;staffSel=null;scrollTo(0,0);return render()}
  const{a,id}=b.dataset;if(!a)return;
  if(a==="backup"){
   const file=new File([JSON.stringify(S)],"money-backup-"+today()+".json",{type:"application/json"});
@@ -334,10 +336,12 @@ document.addEventListener("click",e=>{
  if(a==="dstaff"){if(!confirm(t("sure")))return;S.staff=S.staff.filter(x=>x.id!==id);staffSel=null;save();return render()}
  if(a==="rp"){rp=id;return render()}
  if(a==="toggleDue"){dueOpen=!dueOpen;return render()}
- if(a==="open"){tab="due";newClient=false;client=id;scrollTo(0,0);return render()}
+ if(a==="open"){tab="due";newClient=false;newDue=false;client=id;scrollTo(0,0);return render()}
  if(a==="restore")return $("file").click();
+ if(a==="newdue"){newDue=true;scrollTo(0,0);return render()}
+ if(a==="backdue"){newDue=false;scrollTo(0,0);return render()}
  if(a==="newclient"){newClient=true;scrollTo(0,0);return render()}
- if(a==="client"||a==="back"){newClient=false;client=a==="back"?null:id;scrollTo(0,0);return render()}
+ if(a==="client"||a==="back"){newClient=false;newDue=false;client=a==="back"?null:id;scrollTo(0,0);return render()}
  if(a==="dclient"){if(!confirm(t("sure")))return;S.people=S.people.filter(p=>ck(p.name)!==id);client=null;save();return render()}
  if(a==="undo"){if(!confirm(t("undoAsk")))return;const d=S.dues.find(x=>x.id===id);if(d){S.tx=S.tx.filter(x=>x.id!==d.tx);if(d.direct)S.dues=S.dues.filter(x=>x!==d);else{d.done=false;delete d.tx;delete d.got}}save();return render()}
  const dels={dtx:"tx",dplan:"plan",dgoal:"goals",dloan:"loans",ddue:"dues"};
