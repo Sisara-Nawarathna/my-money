@@ -45,6 +45,8 @@ nav button.on{color:var(--ac);font-weight:700}
 .cl .grid span{display:block;background:var(--bg);border-radius:12px;padding:8px 10px;font-size:13px}
 .cl .grid b{display:block;font-size:16px}
 h2.sec{margin:4px 4px 10px}
+.fab{position:fixed;right:16px;bottom:calc(var(--navh,56px) + 14px);width:56px;height:56px;border-radius:50%;background:var(--ac);color:#fff;border:0;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:20}
+.fab:active{transform:scale(.94)}
 .icons{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
 .icons button{flex:none;width:72px;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px}
 .icons i{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:24px;font-weight:700}
@@ -71,7 +73,7 @@ si:{title:"මගේ මුදල්",home:"මුල් පිටුව",budget
 const KEY="mymoney1",blank=()=>({lang:"en",tx:[],budget:0,goals:[],loans:[],dues:[],people:[],plan:[],staff:[],work:[]});
 let S=blank();try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 const pad=n=>String(n).padStart(2,"0"),ym=d=>d.getFullYear()+"-"+pad(d.getMonth()+1),today=()=>ym(new Date())+"-"+pad(new Date().getDate());
-let tab="home",month=ym(new Date()),type="expense",client=null,dueOpen=false,rp="day",staffSel=null;
+let tab="home",month=ym(new Date()),type="expense",client=null,newClient=false,dueOpen=false,rp="day",staffSel=null;
 const ck=n=>String(n).trim().replace(/\s+/g," ").toLowerCase();
 const PAL=["#e6194b","#2f80ed","#1f9d55","#e67e22","#9b51e0","#0097a7","#d63384","#a0722a","#6c7a1f","#5c6bc0"];
 const person=k=>S.people.find(p=>ck(p.name)===k);
@@ -216,13 +218,14 @@ due(){
  const events=all=>{const m=new Map();all.forEach(d=>{const k=ck(d.event||"");if(!m.has(k))m.set(k,[]);m.get(k).push(d)});return[...m.values()].filter(a=>a.some(d=>!d.done)).map(a=>`<div class="row"><div>${tint(a[0].name,a[0].event||t("noEvent"))}<small>${t("pending")}: ${rs(sum(a.filter(d=>!d.done)))}</small></div></div>`).join("")};
  const nameForm=()=>`<form data-f="client">${inp("name",t("cname"))}${colorInput(freeColor())}<button class="main">${t("saveBtn")}</button></form>`;
  const list=clients(),c=list.find(x=>x.key===client);
+ if(newClient)return `<p>${btn("back","","← "+t("back"))}</p>`+card(t("addClient"),nameForm());
  const form=name=>card(t("addDue"),`<form data-f="due"><input name="name" list="names" placeholder="${t("from")}" aria-label="${t("from")}" value="${esc(name)}" autocomplete="off"><datalist id="names">${list.map(x=>`<option value="${esc(x.name)}">`).join("")}</datalist>${inp("event",t("event"))}${inp("amount",t("amount"),"number")}${inp("date",t("date"),"date",today())}<button class="main">${t("add")}</button></form>`);
  if(c)return `<p>${btn("back","","← "+t("back"))}</p>`+clientCard(c,"section")+card(t("editClient"),`<form data-f="color"><input name="name" aria-label="${t("cname")}" value="${esc(c.name)}" required>${colorInput(person(c.key)?.color)}<button class="main">${t("saveBtn")}</button></form>`)+(c.all.length?"":`<p>${btn("dclient",esc(c.key),t("del"))}</p>`)+card(t("events"),events(c.all)||none())+card(t("pending"),[...c.all].filter(d=>!d.done).sort(byDate).map(row).join("")||none())+form(c.name);
  const open=S.dues.filter(d=>!d.done).sort(byDate);
  return card(t("pending"),`<div class="big">${rs(sum(open))}</div>`+(open.map(row).join("")||none()))
  +`<h2 class="sec">${t("clients")}</h2>`+(list.map(x=>clientCard(x,"button",`type="button" data-a="client" data-id="${esc(x.key)}"`)).join("")||none())
- +card(t("addClient"),nameForm())
- +form("");
+ +form("")
+ +`<div style="height:72px"></div><button type="button" class="fab" data-a="newclient" aria-label="${t("addClient")}" title="${t("addClient")}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`;
 }};
 
 V.staff=function(){
@@ -265,6 +268,7 @@ function render(){
  $("title").textContent=t("title");$("lang").textContent=S.lang==="en"?"සිංහල":"English";
  $("app").innerHTML=V[tab]();
  $("nav").innerHTML=Object.keys(V).map(k=>`<button class="${k===tab?"on":""}" data-tab="${k}">${t(k)}</button>`).join("");
+ document.documentElement.style.setProperty("--navh",$("nav").offsetHeight+"px");
 }
 document.addEventListener("submit",e=>{
  e.preventDefault();
@@ -273,7 +277,7 @@ document.addEventListener("submit",e=>{
  if(f==="client"){
   const n=(d.name||"").trim();if(!n)return alert(t("needName"));
   if(!person(ck(n))){if(used(d.color,ck(n)))return alert(t("usedColour"));S.people.push({name:n,color:d.color})}
-  client=ck(n);save();scrollTo(0,0);return render();
+  client=ck(n);newClient=false;save();scrollTo(0,0);return render();
  }
  if(f==="staff"){const n=(d.name||"").trim();if(!n)return alert(t("staffNeed"));staffSel=id;S.staff.push({id,name:n,color:d.color});save();scrollTo(0,0);return render()}
  if(f==="staffedit"){const n=(d.name||"").trim(),sf=S.staff.find(x=>x.id===staffSel);if(!n)return alert(t("staffNeed"));sf.name=n;sf.color=d.color;S.work.filter(w=>w.staffId===sf.id&&w.tx).forEach(w=>{const r=S.tx.find(y=>y.id===w.tx);if(r)r.note=n+(w.event?" - "+w.event:"")});save();return render()}
@@ -313,7 +317,7 @@ document.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
  if(b.id==="theme"){S.theme=isDark()?"light":"dark";save();return paintTheme()}
  if(b.id==="lang"){S.lang=S.lang==="en"?"si":"en";save();return render()}
- if(b.dataset.tab){tab=b.dataset.tab;client=null;staffSel=null;scrollTo(0,0);return render()}
+ if(b.dataset.tab){tab=b.dataset.tab;client=null;newClient=false;staffSel=null;scrollTo(0,0);return render()}
  const{a,id}=b.dataset;if(!a)return;
  if(a==="backup"){
   const file=new File([JSON.stringify(S)],"money-backup-"+today()+".json",{type:"application/json"});
@@ -330,9 +334,10 @@ document.addEventListener("click",e=>{
  if(a==="dstaff"){if(!confirm(t("sure")))return;S.staff=S.staff.filter(x=>x.id!==id);staffSel=null;save();return render()}
  if(a==="rp"){rp=id;return render()}
  if(a==="toggleDue"){dueOpen=!dueOpen;return render()}
- if(a==="open"){tab="due";client=id;scrollTo(0,0);return render()}
+ if(a==="open"){tab="due";newClient=false;client=id;scrollTo(0,0);return render()}
  if(a==="restore")return $("file").click();
- if(a==="client"||a==="back"){client=a==="back"?null:id;scrollTo(0,0);return render()}
+ if(a==="newclient"){newClient=true;scrollTo(0,0);return render()}
+ if(a==="client"||a==="back"){newClient=false;client=a==="back"?null:id;scrollTo(0,0);return render()}
  if(a==="dclient"){if(!confirm(t("sure")))return;S.people=S.people.filter(p=>ck(p.name)!==id);client=null;save();return render()}
  if(a==="undo"){if(!confirm(t("undoAsk")))return;const d=S.dues.find(x=>x.id===id);if(d){S.tx=S.tx.filter(x=>x.id!==d.tx);if(d.direct)S.dues=S.dues.filter(x=>x!==d);else{d.done=false;delete d.tx;delete d.got}}save();return render()}
  const dels={dtx:"tx",dplan:"plan",dgoal:"goals",dloan:"loans",ddue:"dues"};
