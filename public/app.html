@@ -5,75 +5,143 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="My Money">
-<meta name="theme-color" content="#0f6b55">
+<meta name="theme-color" content="#d6e6ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1316" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
 <title>My Money</title>
 <style>
-:root{--bg:#f3f5f4;--card:#fff;--tx:#14201c;--mu:#66756f;--ac:#0f6b55;--bad:#c0392b;--ln:#dde4e1;color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1311;--card:#18201d;--tx:#eaf1ee;--mu:#93a39d;--ac:#35b592;--bad:#ff7b6b;--ln:#2a3531;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0e1311;--card:#18201d;--tx:#eaf1ee;--mu:#93a39d;--ac:#35b592;--bad:#ff7b6b;--ln:#2a3531;color-scheme:dark}
+@font-face{font-family:"Urbanist";font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/urbanist-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+2215}
+:root{--bg:#e3edf1;--tx:#0b0f10;--mu:#66757d;--ink:#0b0b0c;--inkfg:#fff;--ac:#0e8f63;--bad:#d4362b;--ln:rgba(20,44,56,.11);
+--glass:rgba(255,255,255,.58);--glass-b:rgba(255,255,255,.88);--sheet:rgba(255,255,255,.93);--tile:rgba(255,255,255,.64);--field:rgba(255,255,255,.78);--card:#fff;
+--shadow:0 12px 34px rgba(46,84,104,.13);--r:28px;
+--bgimg:radial-gradient(900px 540px at 6% -8%,rgba(170,205,225,.95),transparent 62%),radial-gradient(720px 440px at 100% 2%,rgba(247,222,236,.85),transparent 60%),radial-gradient(900px 520px at 50% 105%,rgba(212,231,238,.95),transparent 70%),linear-gradient(180deg,#d6e6ee 0%,#e8f0f1 52%,#f3f6f5 100%);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1316;--tx:#eef4f6;--mu:#93a4ab;--ink:#fff;--inkfg:#0b0b0c;--ac:#3fd0a0;--bad:#ff7b6b;--ln:rgba(255,255,255,.11);
+--glass:rgba(30,43,50,.55);--glass-b:rgba(255,255,255,.12);--sheet:rgba(22,33,38,.94);--tile:rgba(255,255,255,.07);--field:rgba(255,255,255,.07);--card:#182126;
+--shadow:0 12px 34px rgba(0,0,0,.38);
+--bgimg:radial-gradient(820px 500px at 4% -6%,rgba(48,94,112,.6),transparent 62%),radial-gradient(640px 420px at 100% 0%,rgba(96,62,104,.38),transparent 62%),linear-gradient(180deg,#0b1316,#0e181c);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1316;--tx:#eef4f6;--mu:#93a4ab;--ink:#fff;--inkfg:#0b0b0c;--ac:#3fd0a0;--bad:#ff7b6b;--ln:rgba(255,255,255,.11);
+--glass:rgba(30,43,50,.55);--glass-b:rgba(255,255,255,.12);--sheet:rgba(22,33,38,.94);--tile:rgba(255,255,255,.07);--field:rgba(255,255,255,.07);--card:#182126;
+--shadow:0 12px 34px rgba(0,0,0,.38);
+--bgimg:radial-gradient(820px 500px at 4% -6%,rgba(48,94,112,.6),transparent 62%),radial-gradient(640px 420px at 100% 0%,rgba(96,62,104,.38),transparent 62%),linear-gradient(180deg,#0b1316,#0e181c);color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 16px calc(90px + env(safe-area-inset-bottom))}
-main,header{max-width:560px;margin:auto}
-header{display:flex;justify-content:space-between;align-items:center}
-h1{font-size:22px}h2{font-size:16px;margin:0 0 10px}
-.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px}
-input,select,button{font:inherit;font-size:16px;border-radius:10px;border:1px solid var(--ln);background:var(--card);color:var(--tx);padding:10px;min-width:0}
-input,select{width:100%;margin-bottom:8px}
-button{cursor:pointer}
-.main{background:var(--ac);border-color:var(--ac);color:#fff;width:100%;font-weight:600}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--ln)}
-.row small,.mu{color:var(--mu)}.row small{display:block}
-.acts{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-.acts button{padding:6px 9px;font-size:14px}
-.big{font-size:32px;font-weight:700}.in{color:var(--ac)}.out{color:var(--bad)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.bar{height:9px;background:var(--ln);border-radius:9px;overflow:hidden;margin:5px 0 10px}
-.bar i{display:block;height:100%;background:var(--ac)}.bar i.over{background:var(--bad)}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--ln);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
-nav button{flex:1;border:0;font-size:12px;padding:10px 2px;color:var(--mu)}
-nav button.on{color:var(--ac);font-weight:700}
-.six{display:flex;gap:8px;align-items:flex-end;height:150px}
-.six div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:12px}
-.six span{display:flex;gap:2px;align-items:flex-end;height:120px}
-.six b{width:10px;background:var(--ac);border-radius:3px 3px 0 0}.six b+b{background:var(--bad)}
-.cl{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--c);border-radius:18px;padding:14px;margin-bottom:12px}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:var(--tile);color:var(--tx);font:500 16px/1.35 "Urbanist",-apple-system,system-ui,"Noto Sans Sinhala","Iskoola Pota",sans-serif;padding:calc(10px + env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom));overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--bgimg)}
+header,main{max-width:1120px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0 14px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{flex:none;width:40px;height:40px;border-radius:13px;background:var(--ink);color:var(--inkfg);display:grid;place-items:center}
+h1{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:0;white-space:nowrap}
+.hctl{display:flex;align-items:center;gap:8px}
+@media(max-width:480px){.sync{max-width:34px;overflow:hidden;padding:7px 0 7px 9px}.brand h1{font-size:19px}.hctl{gap:6px}}
+.sync{display:inline-flex;align-items:center;font-size:12px;font-weight:600;color:var(--mu);background:var(--tile);border:1px solid var(--glass-b);border-radius:999px;padding:7px 11px;white-space:nowrap}
+button{font:inherit;font-weight:600;font-size:15px;color:var(--tx);background:var(--sheet);border:1px solid var(--glass-b);border-radius:999px;padding:10px 16px;min-width:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+button:active{transform:scale(.97)}
+.ibtn{width:44px;height:44px;padding:0;display:grid;place-items:center;flex:none}
+#lang{height:44px;padding:0 16px}
+.main{background:var(--ink);color:var(--inkfg);border-color:var(--ink);width:100%;height:50px;font-size:16px;font-weight:700}
+input,select{font:inherit;font-weight:500;font-size:16px;color:var(--tx);width:100%;height:50px;margin:0 0 10px;padding:0 16px;border-radius:16px;background:var(--field);border:1px solid var(--ln);min-width:0;outline:none}
+input::placeholder{color:var(--mu)}
+input:focus,select:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(120,140,150,.22)}
+select{-webkit-appearance:none;appearance:none;padding-right:42px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2366757d' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
+input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;line-height:1.2;text-align:left;overflow:hidden}
+input[type=date]::-webkit-date-and-time-value,input[type=month]::-webkit-date-and-time-value{text-align:left;min-height:1.2em;margin:0}
+input[type=date]::-webkit-calendar-picker-indicator,input[type=month]::-webkit-calendar-picker-indicator{opacity:.65}
+input[type=color]{padding:4px}
+#month{width:auto;min-width:min(100%,210px);margin:12px 0 0;border-radius:999px;background:var(--tile)}
+label{display:block;font-size:14px;font-weight:600;color:var(--mu);margin:2px 0 6px}
+#app{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:16px;align-items:start}
+#app>*{min-width:0}
+#app>p,#app>h2.sec,#app>div,.span{grid-column:1/-1}
+#app>p{margin:0}
+.card{position:relative;overflow:hidden;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);border:1px solid var(--glass-b);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.card>h2,h2{font-size:17px;font-weight:700;letter-spacing:-.01em;margin:0 0 12px}
+.sheet{background:var(--sheet)}
+h2.sec{font-size:18px;margin:6px 4px 0}
+.hero{padding:22px}
+.hero::before{content:"";position:absolute;right:-70px;top:-60px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle at 42% 42%,rgba(255,142,186,.55),rgba(255,190,120,.36) 42%,rgba(130,190,255,.28) 66%,transparent 72%);filter:blur(18px);pointer-events:none}
+.hero>*{position:relative}
+.hero .top2{display:flex;justify-content:space-between;align-items:center}
+.eye{background:var(--tile)}
+.pills{display:flex;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap}
+.pill.on{background:var(--ink);color:var(--inkfg);border-color:var(--ink)}
+.plus{margin-left:auto;width:48px;height:48px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--inkfg);border-color:var(--ink)}
+.stat{display:block;background:var(--tile);border:1px solid var(--glass-b);border-radius:18px;padding:11px 13px;font-size:13px;font-weight:600;color:var(--mu)}
+.stat b{display:block;font-size:17px;color:var(--tx);margin-top:2px}
+.stat b.in{color:var(--ac)}.stat b.out{color:var(--bad)}
+.big{font-size:36px;font-weight:700;letter-spacing:-.025em;line-height:1.1;margin:4px 0 0}
+.big .cents{color:var(--mu);font-weight:600}
+.big,.ta b,.stat b,.row b{font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.mu{color:var(--mu)}
+.in{color:var(--ac)}.out{color:var(--bad)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--ln)}
+.row small{display:block;color:var(--mu);font-size:13px;font-weight:500}
+.acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.acts button{padding:8px 14px;font-size:14px}
+.grab{width:42px;height:5px;border-radius:5px;background:var(--ln);margin:-6px auto 14px}
+.thead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.thead h2{margin:0}
+.tr{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--ln)}
+.tav{flex:none;width:46px;height:46px;border-radius:50%;background:var(--card);border:1px solid var(--ln);display:grid;place-items:center;font-size:21px}
+.tm{flex:1;min-width:0}
+.tm b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm small{display:block;color:var(--mu);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ta{flex:none;text-align:right}.ta b{display:block;font-size:16px}.ta small{font-size:12px;font-weight:700}
+.x{flex:none;width:32px;height:32px;padding:0;border:0;background:transparent;color:var(--mu);font-size:14px}
+.bar{height:10px;background:var(--ln);border-radius:10px;overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:10px}.bar i.over{background:var(--bad)}
+.cl{display:block;width:100%;text-align:left;background:var(--glass);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border:1.5px solid var(--c);border-radius:var(--r);padding:16px;margin:0;box-shadow:var(--shadow);font-weight:500;color:var(--tx)}
 .cl .top{display:flex;align-items:center;gap:12px;overflow-wrap:anywhere}
 .cl .av{flex:none;width:48px;height:48px;border-radius:50%;background:var(--c);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700}
 .cl .top>span{min-width:0}
-.cl .grid span{display:block;background:var(--bg);border-radius:12px;padding:8px 10px;font-size:13px}
-.cl .grid b{display:block;font-size:16px}
-h2.sec{margin:4px 4px 10px}
-.fab{position:fixed;right:16px;bottom:calc(var(--navh,56px) + 14px);width:56px;height:56px;border-radius:50%;background:var(--ac);color:#fff;border:0;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:20}
-.fab:active{transform:scale(.94)}
-.icons{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
-.icons button{flex:none;width:72px;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px}
-.icons i{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:24px;font-weight:700}
+.cl .grid span{display:block;background:var(--tile);border-radius:16px;padding:9px 12px;font-size:13px;font-weight:600;color:var(--mu)}
+.cl .grid b{display:block;font-size:17px;color:var(--tx)}
+.icons{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.icons button{flex:none;width:76px;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px}
+.icons i{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:24px;font-weight:700;border:2px solid var(--glass-b)}
 .icons span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
-input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;height:46px;line-height:1.2;text-align:left;margin:0 0 8px;overflow:hidden}
-input[type=date]::-webkit-date-and-time-value,input[type=month]::-webkit-date-and-time-value{text-align:left;min-height:1.2em;margin:0}
-input[type=date]::-webkit-calendar-picker-indicator,input[type=month]::-webkit-calendar-picker-indicator{opacity:.7}
-html,body{overflow-x:hidden;max-width:100%}
-.card,main,form{min-width:0}
+.fab{position:fixed;right:18px;bottom:calc(var(--navh,76px) + 16px);width:58px;height:58px;border-radius:50%;background:var(--ink);color:var(--inkfg);border:0;padding:0;display:grid;place-items:center;box-shadow:0 10px 26px rgba(0,0,0,.3);z-index:20}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:space-around;background:var(--sheet);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border-top:1px solid var(--glass-b);border-radius:28px 28px 0 0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -10px 34px rgba(46,84,104,.12)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;border-radius:16px;padding:4px 2px;font-size:11px;font-weight:600;color:var(--mu)}
+nav .ni{width:40px;height:30px;border-radius:12px;display:grid;place-items:center}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--tx);font-weight:700}
+nav button.on .ni{background:var(--ink);color:var(--inkfg)}
+nav span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#login{display:none;position:fixed;inset:0;z-index:50;align-items:center;justify-content:center;padding:16px;background-color:var(--bg);background-image:var(--bgimg)}
+@media(min-width:600px){body{padding-left:24px;padding-right:24px}}
+@media(min-width:900px){
+ body{padding:26px 36px 48px 284px}
+ .brand{position:fixed;left:26px;top:26px;z-index:31}
+ header{justify-content:flex-end;padding:0 0 18px}
+ nav{left:0;top:0;bottom:0;right:auto;width:248px;flex-direction:column;justify-content:flex-start;gap:6px;padding:100px 16px 16px;border-radius:0 30px 30px 0;border-top:0;border-right:1px solid var(--glass-b);box-shadow:10px 0 34px rgba(46,84,104,.1)}
+ nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;font-size:15px;padding:8px 12px 8px 8px;border-radius:999px}
+ nav .ni{width:40px;height:40px;border-radius:50%}
+ nav button.on{background:var(--tile)}
+ .fab{bottom:30px;right:36px}
+ #app{gap:18px}
+}
 </style>
 </head>
 <body>
-<header><h1 id="title"></h1><div style="display:flex;gap:8px;align-items:center"><span id="sync" style="font-size:12px;color:var(--mu);white-space:nowrap"></span><button id="theme" type="button" style="width:46px"></button><button id="lang"></button></div></header>
+<header><div class="brand"><span class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18V7l7 7 7-7v11"/></svg></span><h1 id="title"></h1></div><div class="hctl"><span id="sync" class="sync"></span><button id="theme" type="button" class="ibtn"></button><button id="lang" type="button"></button></div></header>
 <main id="app"></main>
-<div id="login" style="display:none;position:fixed;inset:0;z-index:50;background:var(--bg);align-items:center;justify-content:center;padding:16px">
+<div id="login">
 <form id="loginForm" class="card" style="width:100%;max-width:360px;margin:0"><h2 id="loginTitle" style="font-size:22px"></h2>
 <input id="pw" type="password" autocomplete="current-password" required><p id="loginErr" class="out" style="min-height:1.2em;margin:0 0 8px"></p>
 <button class="main" id="loginBtn"></button></form></div>
 <nav id="nav"></nav>
 <script>
 const T={
-en:{title:"My Money",home:"Home",budget:"Budget",reports:"Reports",goals:"Savings",loans:"Loans",due:"Due",balance:"Balance",income:"Income",expense:"Expense",month:"Month",add:"Add",amount:"Amount",note:"Note",date:"Date",category:"Category",recent:"Records this month",none:"Nothing here yet",setb:"Set monthly budget",spent:"Spent",over:"Over budget",byCat:"Spending by category",six:"Last 6 months",goal:"Goal name",target:"Target amount",addGoal:"Add savings goal",put:"Add money",take:"Take out",person:"Person or bank",borrowed:"I borrowed",lent:"I lent",addLoan:"Add loan",pay:"Record payment",left:"Left",from:"From whom / what",addDue:"Add due income",got:"Received",overdue:"Overdue",pending:"Waiting to receive",del:"Delete",recvReport:"Received payments",recvTotal:"Total received",recvCount:"Payments",recvList:"Received list",login:"Sign in",password:"Password",wrongPw:"Wrong password",tooMany:"Too many tries. Wait 15 minutes.",serverErr:"The server is not set up yet. Check the Vercel settings.",signout:"Sign out",syncOk:"Synced",syncing:"Saving",syncOff:"Offline",syncWait:"Waiting",conflictAsk:"The cloud data is different from the data on this device.\n\nOK = use the cloud data (changes on this device are lost)\nCancel = replace the cloud data with this device's data",chartBar:"Income, expense and due",chartOverview:"Overview",staff:"Staff",addStaff:"New employee profile",sname:"Employee name",paidOut:"Total paid",toPay:"Waiting to pay",work:"Work / event name",payNow:"Paid now",payLater:"Pay later (owed)",payBtn:"Pay",payAll:"Pay all waiting",paidOn:"Paid",staffMonth:"Paid this month",addWork:"Add work / payment",staffNeed:"Enter the employee name",addWorkNeed:"Create an employee first",daily:"Daily",monthly:"Monthly",yearly:"Yearly",net:"Net (income - expense)",dueAmt:"Due (waiting)",allYears:"All years",periodTotal:"Total",item:"Item name",addItem:"Add item",dayTotal:"Day subtotal",monthTotal:"Total",today:"Today",runTotal:"Subtotal so far",showAll:"Show all",showLess:"Show less",duePanel:"Due payments",recvMonth:"Received this month",viewAll:"View all",moreDue:"more waiting",pickClient:"Select client",reason:"Reason or event name",noClients:"Create a client profile first (Due tab)",undo:"Undo",undoAsk:"Move this back to waiting? The income record on Home will be removed.",editClient:"Edit name and colour",nameUsed:"Another client already has this name.",colour:"Client colour",changeColour:"Change colour",usedColour:"Another client already has this colour. Pick a different one.",addClient:"New client profile",cname:"Client name",saveBtn:"Save",needName:"Enter the client name",event:"Event name",events:"By event",noEvent:"No event name",clients:"Clients",paidMe:"Total paid to me",paid:"Paid",back:"Back",history:"History",sure:"Delete this?",ask:"Enter amount",bad:"Enter a valid amount",backup:"Save backup",restore:"Restore backup",restoreAsk:"Replace all current data with this backup?",badFile:"This is not a valid backup file",saveFail:"Could not save. Storage may be full or blocked.",sepNote:"Savings are tracked separately and do not change your balance.",cats:["Food","Transport","Bills","Home","Health","Education","Shopping","Other","Salary","Business","Gift","Due (client payment)","Staff payment"]},
-si:{title:"මගේ මුදල්",home:"මුල් පිටුව",budget:"අයවැය",reports:"වාර්තා",goals:"ඉතුරුම්",loans:"ණය",due:"ලැබීමට",balance:"ශේෂය",income:"ආදායම",expense:"වියදම",month:"මාසය",add:"එකතු කරන්න",amount:"මුදල",note:"සටහන",date:"දිනය",category:"වර්ගය",recent:"මේ මාසයේ ගනුදෙනු",none:"තවම කිසිවක් නැත",setb:"මාසික අයවැය සකසන්න",spent:"වියදම් කළා",over:"අයවැය ඉක්මවා ඇත",byCat:"වර්ග අනුව වියදම්",six:"පසුගිය මාස 6",goal:"ඉලක්කයේ නම",target:"ඉලක්ක මුදල",addGoal:"ඉතුරුම් ඉලක්කයක් එක් කරන්න",put:"මුදල් දමන්න",take:"මුදල් ගන්න",person:"පුද්ගලයා හෝ බැංකුව",borrowed:"මම ණයට ගත්තා",lent:"මම ණයට දුන්නා",addLoan:"ණයක් එක් කරන්න",pay:"ගෙවීමක් සටහන් කරන්න",left:"ඉතිරි",from:"කාගෙන් / කුමකින්",addDue:"ලැබිය යුතු මුදලක් එක් කරන්න",got:"ලැබුණා",overdue:"දිනය පසු වී ඇත",pending:"ලැබීමට ඇති මුදල",del:"මකන්න",recvReport:"ලැබුණු ගෙවීම්",recvTotal:"ලැබුණු මුළු මුදල",recvCount:"ගෙවීම් ගණන",recvList:"ලැබුණු ගෙවීම් ලැයිස්තුව",login:"පිවිසෙන්න",password:"මුරපදය",wrongPw:"මුරපදය වැරදියි",tooMany:"උත්සාහ කිරීම් වැඩියි. මිනිත්තු 15ක් රැඳී සිටින්න.",serverErr:"සේවාදායකය තවම සකසා නැත. Vercel සැකසුම් පරීක්ෂා කරන්න.",signout:"ඉවත් වන්න",syncOk:"සමමුහුර්තයි",syncing:"සුරකිමින්",syncOff:"නොබැඳි",syncWait:"රැඳී සිටී",conflictAsk:"ක්ලවුඩ් දත්ත මෙම උපාංගයේ දත්ත වලට වඩා වෙනස්.\n\nOK = ක්ලවුඩ් දත්ත භාවිත කරන්න (මෙම උපාංගයේ වෙනස්කම් නැති වේ)\nCancel = ක්ලවුඩ් දත්ත මෙම උපාංගයේ දත්තවලින් ප්‍රතිස්ථාපනය කරන්න",chartBar:"ආදායම, වියදම සහ ලැබීමට ඇති",chartOverview:"සාරාංශය",staff:"සේවකයින්",addStaff:"නව සේවක ගිණුමක්",sname:"සේවකයාගේ නම",paidOut:"මුළු ගෙවූ මුදල",toPay:"ගෙවීමට ඇති",work:"වැඩේ / උත්සවයේ නම",payNow:"දැන් ගෙවා ඇත",payLater:"පසුව ගෙවන්න (ණය)",payBtn:"ගෙවන්න",payAll:"ගෙවීමට ඇති සියල්ල ගෙවන්න",paidOn:"ගෙවූ දිනය",staffMonth:"මේ මාසයේ ගෙවූ",addWork:"වැඩක් / ගෙවීමක් එක් කරන්න",staffNeed:"සේවකයාගේ නම ඇතුළත් කරන්න",addWorkNeed:"මුලින් සේවකයෙකු සාදන්න",daily:"දිනපතා",monthly:"මාසික",yearly:"වාර්ෂික",net:"ශුද්ධ (ආදායම - වියදම)",dueAmt:"ලැබීමට ඇති",allYears:"සියලු වසර",periodTotal:"මුළු එකතුව",item:"අයිතමයේ නම",addItem:"අයිතමයක් එක් කරන්න",dayTotal:"දවසේ උප එකතුව",monthTotal:"මුළු එකතුව",today:"අද",runTotal:"මෙතෙක් උප එකතුව",showAll:"සියල්ල පෙන්වන්න",showLess:"අඩුවෙන් පෙන්වන්න",duePanel:"ලැබිය යුතු ගෙවීම්",recvMonth:"මේ මාසයේ ලැබුණු",viewAll:"සියල්ල බලන්න",moreDue:"තවත් ලැබීමට ඇත",pickClient:"සේවාදායකයා තෝරන්න",reason:"හේතුව හෝ උත්සවයේ නම",noClients:"මුලින් සේවාදායක ගිණුමක් සාදන්න (ලැබීමට පිටුව)",undo:"ආපසු",undoAsk:"මෙය නැවත ලැබීමට ඇති ලැයිස්තුවට දමන්නද? මුල් පිටුවේ ආදායම් සටහන ඉවත් වේ.",editClient:"නම සහ වර්ණය වෙනස් කරන්න",nameUsed:"මෙම නම වෙනත් සේවාදායකයෙකුට ඇත.",colour:"සේවාදායකයාගේ වර්ණය",changeColour:"වර්ණය වෙනස් කරන්න",usedColour:"මෙම වර්ණය වෙනත් සේවාදායකයෙකුට ඇත. වෙනත් වර්ණයක් තෝරන්න.",addClient:"නව සේවාදායක ගිණුමක්",cname:"සේවාදායකයාගේ නම",saveBtn:"සුරකින්න",needName:"සේවාදායකයාගේ නම ඇතුළත් කරන්න",event:"උත්සවයේ / වැඩසටහනේ නම",events:"උත්සවය අනුව",noEvent:"නමක් නැත",clients:"සේවාදායකයින්",paidMe:"මට ගෙවූ මුළු මුදල",paid:"ගෙවා ඇත",back:"ආපසු",history:"ඉතිහාසය",sure:"මෙය මකන්නද?",ask:"මුදල ඇතුළත් කරන්න",bad:"නිවැරදි මුදලක් ඇතුළත් කරන්න",backup:"උපස්ථයක් සුරකින්න",restore:"උපස්ථය නැවත ගන්න",restoreAsk:"දැනට ඇති සියලු දත්ත මෙම උපස්ථයෙන් ප්‍රතිස්ථාපනය කරන්නද?",badFile:"මෙය වලංගු උපස්ථ ගොනුවක් නොවේ",saveFail:"සුරැකීමට නොහැකි විය.",sepNote:"ඉතුරුම් වෙනම සටහන් වේ. ඒවා ශේෂය වෙනස් නොකරයි.",cats:["ආහාර","ප්‍රවාහන","බිල්පත්","නිවස","සෞඛ්‍යය","අධ්‍යාපනය","සාප්පු","වෙනත්","වැටුප","ව්‍යාපාර","තෑගි","ලැබිය යුතු (සේවාදායක)","සේවක ගෙවීම"]}};
+en:{title:"My Money",home:"Home",budget:"Budget",reports:"Reports",goals:"Savings",loans:"Loans",due:"Due",balance:"Balance",income:"Income",expense:"Expense",month:"Month",add:"Add",amount:"Amount",note:"Note",date:"Date",category:"Category",recent:"Records this month",none:"Nothing here yet",setb:"Set monthly budget",spent:"Spent",over:"Over budget",byCat:"Spending by category",six:"Last 6 months",goal:"Goal name",target:"Target amount",addGoal:"Add savings goal",put:"Add money",take:"Take out",person:"Person or bank",borrowed:"I borrowed",lent:"I lent",addLoan:"Add loan",pay:"Record payment",left:"Left",from:"From whom / what",addDue:"Add due income",got:"Received",overdue:"Overdue",pending:"Waiting to receive",del:"Delete",hideBal:"Hide balance",showBal:"Show balance",recvReport:"Received payments",recvTotal:"Total received",recvCount:"Payments",recvList:"Received list",login:"Sign in",password:"Password",wrongPw:"Wrong password",tooMany:"Too many tries. Wait 15 minutes.",serverErr:"The server is not set up yet. Check the Vercel settings.",signout:"Sign out",syncOk:"Synced",syncing:"Saving",syncOff:"Offline",syncWait:"Waiting",conflictAsk:"The cloud data is different from the data on this device.\n\nOK = use the cloud data (changes on this device are lost)\nCancel = replace the cloud data with this device's data",chartBar:"Income, expense and due",chartOverview:"Overview",staff:"Staff",addStaff:"New employee profile",sname:"Employee name",paidOut:"Total paid",toPay:"Waiting to pay",work:"Work / event name",payNow:"Paid now",payLater:"Pay later (owed)",payBtn:"Pay",payAll:"Pay all waiting",paidOn:"Paid",staffMonth:"Paid this month",addWork:"Add work / payment",staffNeed:"Enter the employee name",addWorkNeed:"Create an employee first",daily:"Daily",monthly:"Monthly",yearly:"Yearly",net:"Net (income - expense)",dueAmt:"Due (waiting)",allYears:"All years",periodTotal:"Total",item:"Item name",addItem:"Add item",dayTotal:"Day subtotal",monthTotal:"Total",today:"Today",runTotal:"Subtotal so far",showAll:"Show all",showLess:"Show less",duePanel:"Due payments",recvMonth:"Received this month",viewAll:"View all",moreDue:"more waiting",pickClient:"Select client",reason:"Reason or event name",noClients:"Create a client profile first (Due tab)",undo:"Undo",undoAsk:"Move this back to waiting? The income record on Home will be removed.",editClient:"Edit name and colour",nameUsed:"Another client already has this name.",colour:"Client colour",changeColour:"Change colour",usedColour:"Another client already has this colour. Pick a different one.",addClient:"New client profile",cname:"Client name",saveBtn:"Save",needName:"Enter the client name",event:"Event name",events:"By event",noEvent:"No event name",clients:"Clients",paidMe:"Total paid to me",paid:"Paid",back:"Back",history:"History",sure:"Delete this?",ask:"Enter amount",bad:"Enter a valid amount",backup:"Save backup",restore:"Restore backup",restoreAsk:"Replace all current data with this backup?",badFile:"This is not a valid backup file",saveFail:"Could not save. Storage may be full or blocked.",sepNote:"Savings are tracked separately and do not change your balance.",cats:["Food","Transport","Bills","Home","Health","Education","Shopping","Other","Salary","Business","Gift","Due (client payment)","Staff payment"]},
+si:{title:"මගේ මුදල්",home:"මුල් පිටුව",budget:"අයවැය",reports:"වාර්තා",goals:"ඉතුරුම්",loans:"ණය",due:"ලැබීමට",balance:"ශේෂය",income:"ආදායම",expense:"වියදම",month:"මාසය",add:"එකතු කරන්න",amount:"මුදල",note:"සටහන",date:"දිනය",category:"වර්ගය",recent:"මේ මාසයේ ගනුදෙනු",none:"තවම කිසිවක් නැත",setb:"මාසික අයවැය සකසන්න",spent:"වියදම් කළා",over:"අයවැය ඉක්මවා ඇත",byCat:"වර්ග අනුව වියදම්",six:"පසුගිය මාස 6",goal:"ඉලක්කයේ නම",target:"ඉලක්ක මුදල",addGoal:"ඉතුරුම් ඉලක්කයක් එක් කරන්න",put:"මුදල් දමන්න",take:"මුදල් ගන්න",person:"පුද්ගලයා හෝ බැංකුව",borrowed:"මම ණයට ගත්තා",lent:"මම ණයට දුන්නා",addLoan:"ණයක් එක් කරන්න",pay:"ගෙවීමක් සටහන් කරන්න",left:"ඉතිරි",from:"කාගෙන් / කුමකින්",addDue:"ලැබිය යුතු මුදලක් එක් කරන්න",got:"ලැබුණා",overdue:"දිනය පසු වී ඇත",pending:"ලැබීමට ඇති මුදල",del:"මකන්න",hideBal:"ශේෂය සඟවන්න",showBal:"ශේෂය පෙන්වන්න",recvReport:"ලැබුණු ගෙවීම්",recvTotal:"ලැබුණු මුළු මුදල",recvCount:"ගෙවීම් ගණන",recvList:"ලැබුණු ගෙවීම් ලැයිස්තුව",login:"පිවිසෙන්න",password:"මුරපදය",wrongPw:"මුරපදය වැරදියි",tooMany:"උත්සාහ කිරීම් වැඩියි. මිනිත්තු 15ක් රැඳී සිටින්න.",serverErr:"සේවාදායකය තවම සකසා නැත. Vercel සැකසුම් පරීක්ෂා කරන්න.",signout:"ඉවත් වන්න",syncOk:"සමමුහුර්තයි",syncing:"සුරකිමින්",syncOff:"නොබැඳි",syncWait:"රැඳී සිටී",conflictAsk:"ක්ලවුඩ් දත්ත මෙම උපාංගයේ දත්ත වලට වඩා වෙනස්.\n\nOK = ක්ලවුඩ් දත්ත භාවිත කරන්න (මෙම උපාංගයේ වෙනස්කම් නැති වේ)\nCancel = ක්ලවුඩ් දත්ත මෙම උපාංගයේ දත්තවලින් ප්‍රතිස්ථාපනය කරන්න",chartBar:"ආදායම, වියදම සහ ලැබීමට ඇති",chartOverview:"සාරාංශය",staff:"සේවකයින්",addStaff:"නව සේවක ගිණුමක්",sname:"සේවකයාගේ නම",paidOut:"මුළු ගෙවූ මුදල",toPay:"ගෙවීමට ඇති",work:"වැඩේ / උත්සවයේ නම",payNow:"දැන් ගෙවා ඇත",payLater:"පසුව ගෙවන්න (ණය)",payBtn:"ගෙවන්න",payAll:"ගෙවීමට ඇති සියල්ල ගෙවන්න",paidOn:"ගෙවූ දිනය",staffMonth:"මේ මාසයේ ගෙවූ",addWork:"වැඩක් / ගෙවීමක් එක් කරන්න",staffNeed:"සේවකයාගේ නම ඇතුළත් කරන්න",addWorkNeed:"මුලින් සේවකයෙකු සාදන්න",daily:"දිනපතා",monthly:"මාසික",yearly:"වාර්ෂික",net:"ශුද්ධ (ආදායම - වියදම)",dueAmt:"ලැබීමට ඇති",allYears:"සියලු වසර",periodTotal:"මුළු එකතුව",item:"අයිතමයේ නම",addItem:"අයිතමයක් එක් කරන්න",dayTotal:"දවසේ උප එකතුව",monthTotal:"මුළු එකතුව",today:"අද",runTotal:"මෙතෙක් උප එකතුව",showAll:"සියල්ල පෙන්වන්න",showLess:"අඩුවෙන් පෙන්වන්න",duePanel:"ලැබිය යුතු ගෙවීම්",recvMonth:"මේ මාසයේ ලැබුණු",viewAll:"සියල්ල බලන්න",moreDue:"තවත් ලැබීමට ඇත",pickClient:"සේවාදායකයා තෝරන්න",reason:"හේතුව හෝ උත්සවයේ නම",noClients:"මුලින් සේවාදායක ගිණුමක් සාදන්න (ලැබීමට පිටුව)",undo:"ආපසු",undoAsk:"මෙය නැවත ලැබීමට ඇති ලැයිස්තුවට දමන්නද? මුල් පිටුවේ ආදායම් සටහන ඉවත් වේ.",editClient:"නම සහ වර්ණය වෙනස් කරන්න",nameUsed:"මෙම නම වෙනත් සේවාදායකයෙකුට ඇත.",colour:"සේවාදායකයාගේ වර්ණය",changeColour:"වර්ණය වෙනස් කරන්න",usedColour:"මෙම වර්ණය වෙනත් සේවාදායකයෙකුට ඇත. වෙනත් වර්ණයක් තෝරන්න.",addClient:"නව සේවාදායක ගිණුමක්",cname:"සේවාදායකයාගේ නම",saveBtn:"සුරකින්න",needName:"සේවාදායකයාගේ නම ඇතුළත් කරන්න",event:"උත්සවයේ / වැඩසටහනේ නම",events:"උත්සවය අනුව",noEvent:"නමක් නැත",clients:"සේවාදායකයින්",paidMe:"මට ගෙවූ මුළු මුදල",paid:"ගෙවා ඇත",back:"ආපසු",history:"ඉතිහාසය",sure:"මෙය මකන්නද?",ask:"මුදල ඇතුළත් කරන්න",bad:"නිවැරදි මුදලක් ඇතුළත් කරන්න",backup:"උපස්ථයක් සුරකින්න",restore:"උපස්ථය නැවත ගන්න",restoreAsk:"දැනට ඇති සියලු දත්ත මෙම උපස්ථයෙන් ප්‍රතිස්ථාපනය කරන්නද?",badFile:"මෙය වලංගු උපස්ථ ගොනුවක් නොවේ",saveFail:"සුරැකීමට නොහැකි විය.",sepNote:"ඉතුරුම් වෙනම සටහන් වේ. ඒවා ශේෂය වෙනස් නොකරයි.",cats:["ආහාර","ප්‍රවාහන","බිල්පත්","නිවස","සෞඛ්‍යය","අධ්‍යාපනය","සාප්පු","වෙනත්","වැටුප","ව්‍යාපාර","තෑගි","ලැබිය යුතු (සේවාදායක)","සේවක ගෙවීම"]}};
 const KEY="mymoney1",blank=()=>({lang:"en",tx:[],budget:0,goals:[],loans:[],dues:[],people:[],plan:[],staff:[],work:[]});
 let S=blank();try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 const pad=n=>String(n).padStart(2,"0"),ym=d=>d.getFullYear()+"-"+pad(d.getMonth()+1),today=()=>ym(new Date())+"-"+pad(new Date().getDate());
-let tab="home",month=ym(new Date()),type="expense",client=null,newClient=false,newDue=false,dueOpen=false,rp="day",staffSel=null;
+let tab="home",month=ym(new Date()),type="expense",client=null,newClient=false,newDue=false,dueOpen=false,rp="day",staffSel=null,hideBal=false;try{hideBal=localStorage.getItem("mm-hide")==="1"}catch(e){}
 const ck=n=>String(n).trim().replace(/\s+/g," ").toLowerCase();
 const PAL=["#e6194b","#2f80ed","#1f9d55","#e67e22","#9b51e0","#0097a7","#d63384","#a0722a","#6c7a1f","#5c6bc0"];
 const person=k=>S.people.find(p=>ck(p.name)===k);
@@ -93,7 +161,7 @@ const duePanel=()=>{
  if(!S.dues.length)return"";
  const open=S.dues.filter(d=>!d.done).sort((a,b)=>a.date.localeCompare(b.date)),late=open.filter(d=>d.date<today());
  if(!open.length)return"";
- const stat=(l,v,c)=>`<span style="display:block;background:var(--bg);border-radius:12px;padding:8px 10px;font-size:12px">${l}<b class="${c}" style="display:block;font-size:15px">${rs(v)}</b></span>`;
+ const stat=(l,v,c)=>`<span style="display:block;background:var(--tile);border-radius:12px;padding:8px 10px;font-size:12px">${l}<b class="${c}" style="display:block;font-size:15px">${rs(v)}</b></span>`;
  const rows=(dueOpen?open:open.slice(0,3)).map(d=>`<div class="row"><div>${big(d.name)}${d.event?`<small>${tint(d.name,d.event)}</small>`:""}<small>${esc(d.date)} ${d.date<today()?`<span class="out">${t("overdue")}</span>`:""}</small><b>${rs(d.amount)}</b></div><div class="acts">${btn("got",d.id,t("got"))}</div></div>`).join("");
  return card(t("duePanel"),`<div class="grid">${stat(t("pending"),sum(open),"")}${stat(t("overdue"),sum(late),"out")}</div>`+rows+(open.length>3?`<p><button type="button" data-a="toggleDue" style="width:100%" aria-expanded="${dueOpen}">${dueOpen?"▲ "+t("showLess"):"▼ "+t("showAll")+" ("+open.length+")"}</button></p>`:""))};
 const addDueCard=(name="")=>card(t("addDue"),`<form data-f="due"><input name="name" list="names" placeholder="${t("from")}" aria-label="${t("from")}" value="${esc(name)}" autocomplete="off" required><datalist id="names">${clients().map(x=>`<option value="${esc(x.name)}">`).join("")}</datalist>${inp("event",t("event"))}${inp("amount",t("amount"),"number")}${inp("date",t("date"),"date",today())}<button class="main">${t("add")}</button></form>`);
@@ -107,6 +175,10 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const sum=a=>a.reduce((s,x)=>s+Math.round(x.amount*100),0)/100;
 const of=(m,k)=>S.tx.filter(x=>x.date.startsWith(m)&&x.type===k);
 const catName=i=>t("cats")[i]??"";
+const CI=["🍽️","🚌","🧾","🏠","❤️","🎓","🛍️","✨","💼","🏪","🎁","🤝","👥"];
+const IC=(d,w=22)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const EYE=IC('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',20),EYEOFF=IC('<path d="M3 3l18 18M10.6 5.2A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.6C3.7 8.3 2 12 2 12s3.6 7 10 7c1.7 0 3.2-.4 4.5-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',20),PLUS=IC('<path d="M12 5v14M5 12h14"/>',24);
+const NI={home:'<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4v-5H9v5H5a1 1 0 0 1-1-1z"/>',budget:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7M8.6 12h.01M12 12h.01M15.4 12h.01M8.6 16h.01M12 16h.01M15.4 16h.01"/>',reports:'<path d="M5 20V10M12 20V4M19 20v-7"/>',goals:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/>',due:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',staff:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.5-3.2 2.8-5 5.5-5s5 1.8 5.5 5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M16.5 14.2c2.3.2 3.7 1.7 4 4.3"/>'};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert(t("saveFail"))}SY.dirty=true;ver++;saveSY();syncState="wait";paintSync();clearTimeout(pushTimer);pushTimer=setTimeout(pushOnly,900)};
 let SY={rev:0,dirty:false};try{SY=Object.assign(SY,JSON.parse(localStorage.getItem("mymoney-sync")||"{}"))}catch(e){}
 const saveSY=()=>{try{localStorage.setItem("mymoney-sync",JSON.stringify(SY))}catch(e){}};
@@ -152,7 +224,7 @@ async function doLogin(){
  else $("loginErr").textContent=r.s===401?t("wrongPw"):r.s===429?t("tooMany"):t("serverErr");
 }
 const num=v=>{const n=Math.round(Number(String(v).replace(/,/g,""))*100)/100;return n>0&&isFinite(n)?n:0};
-const card=(h,b)=>`<section class="card">${h?`<h2>${h}</h2>`:""}${b}</section>`;
+const card=(h,b,c="")=>`<section class="card ${c}">${h?`<h2>${h}</h2>`:""}${b}</section>`;
 const bar=(v,max,over)=>`<div class="bar"><i class="${over?"over":""}" style="width:${max?Math.min(100,v/max*100):0}%"></i></div>`;
 const inp=(n,label,type="text",val="")=>`<input name="${n}" type="${type}" placeholder="${label}" aria-label="${label}" value="${val}" ${type==="number"?'step="0.01" min="0.01" inputmode="decimal" required':""}>`;
 const btn=(a,id,label)=>`<button type="button" data-a="${a}" data-id="${id}">${label}</button>`;
@@ -161,16 +233,18 @@ const none=()=>`<p class="mu">${t("none")}</p>`;
 
 const V={
 home(){
- const all=k=>sum(S.tx.filter(x=>x.type===k));
+ const inc=sum(S.tx.filter(x=>x.type==="income")),exp=sum(S.tx.filter(x=>x.type==="expense")),bal=Math.round((inc-exp)*100)/100;
  const list=S.tx.filter(x=>x.date.startsWith(month)).sort((a,b)=>b.date.localeCompare(a.date));
  const cats=type==="expense"?[0,1,2,3,4,5,6,12,7]:[11,8,9,10,7];
- return card("",`<div class="mu">${t("balance")}</div><div class="big">${rs(all("income")-all("expense"))}</div>${monthPick()}<div class="grid"><div>${t("income")}<br><b class="in">${rs(sum(of(month,"income")))}</b></div><div>${t("expense")}<br><b class="out">${rs(sum(of(month,"expense")))}</b></div></div>`)
+ const hero=card("",`<div class="top2"><span class="mu">${t("balance")}</span><button type="button" class="eye ibtn" data-a="eye" aria-label="${hideBal?t("showBal"):t("hideBal")}" title="${hideBal?t("showBal"):t("hideBal")}">${hideBal?EYEOFF:EYE}</button></div><div class="big">${hideBal?"Rs. ••••••":rs(bal)}</div>${monthPick()}<div class="grid"><span class="stat">↙ ${t("income")}<b class="in">${rs(sum(of(month,"income")))}</b></span><span class="stat">↗ ${t("expense")}<b class="out">${rs(sum(of(month,"expense")))}</b></span></div><div class="pills">${["expense","income"].map(k=>`<button type="button" class="pill ${type===k?"on":""}" data-a="qtype" data-id="${k}">${t(k)} ${k==="expense"?"↗":"↙"}</button>`).join("")}<button type="button" class="plus" data-a="qadd" aria-label="${t("add")}">${PLUS}</button></div>`,"hero span");
+ const rows=list.map(x=>{const d=S.dues.find(d=>d.tx===x.id),i=x.type==="income";return`<div class="tr"><span class="tav" aria-hidden="true">${CI[x.cat]||"•"}</span><div class="tm"><b>${catName(x.cat)}</b><small>${esc(x.date)} · ${d?tint(d.name,d.name)+(d.event?" · "+tint(d.name,d.event):""):esc(x.note)}</small></div><div class="ta"><b class="${i?"in":"out"}">${i?"+":"−"}${rs(x.amount)}</b><small class="${i?"in":"out"}">${t(i?"income":"expense")}</small></div><button type="button" class="x" data-a="dtx" data-id="${x.id}" aria-label="${t("del")}">✕</button></div>`}).join("");
+ return hero
  +clientIcons()
  +duePanel()
  +addDueCard()
- +card("",`<form data-f="tx"><select id="type" aria-label="type">${["expense","income"].map(k=>`<option value="${k}" ${k===type?"selected":""}>${t(k)}</option>`).join("")}</select>${inp("amount",t("amount"),"number")}<select name="cat" id="cat" aria-label="${t("category")}">${cats.map(i=>`<option value="${i}">${catName(i)}</option>`).join("")}</select><div id="dueBox" hidden><select name="client" aria-label="${t("pickClient")}">${clients().map(x=>`<option value="${esc(x.key)}">${esc(x.name)}</option>`).join("")||`<option value="">${t("noClients")}</option>`}</select>${inp("event",t("reason"))}</div>${inp("date",t("date"),"date",today())}${inp("note",t("note"))}<button class="main">${t("add")}</button></form>`)
- +card(t("recent"),list.map(x=>`<div class="row"><div>${catName(x.cat)}<small>${esc(x.date)} ${(d=>d?big(d.name)+(d.event?" "+tint(d.name,"- "+d.event):""):esc(x.note))(S.dues.find(d=>d.tx===x.id))}</small></div><div class="acts"><b class="${x.type==="income"?"in":"out"}">${x.type==="income"?"+":"−"}${rs(x.amount)}</b>${btn("dtx",x.id,"✕")}</div></div>`).join("")||none())
- +card("",`<div class="grid">${btn("backup","",t("backup"))}${btn("restore","",t("restore"))}</div><input type="file" id="file" accept=".json,application/json" hidden><p style="margin:8px 0 0">${btn("signout","",t("signout"))}</p>`);
+ +card("",`<form data-f="tx" id="txform"><select id="type" aria-label="type">${["expense","income"].map(k=>`<option value="${k}" ${k===type?"selected":""}>${t(k)}</option>`).join("")}</select>${inp("amount",t("amount"),"number")}<select name="cat" id="cat" aria-label="${t("category")}">${cats.map(i=>`<option value="${i}">${catName(i)}</option>`).join("")}</select><div id="dueBox" hidden><select name="client" aria-label="${t("pickClient")}">${clients().map(x=>`<option value="${esc(x.key)}">${esc(x.name)}</option>`).join("")||`<option value="">${t("noClients")}</option>`}</select>${inp("event",t("reason"))}</div>${inp("date",t("date"),"date",today())}${inp("note",t("note"))}<button class="main">${t("add")}</button></form>`,"sheet")
+ +card("",`<div class="grab"></div><div class="thead"><h2>${t("recent")}</h2><span class="mu">${esc(month)}</span></div>${rows||none()}`,"sheet")
+ +card("",`<div class="grid" style="margin-top:0">${btn("backup","",t("backup"))}${btn("restore","",t("restore"))}</div><input type="file" id="file" accept=".json,application/json" hidden><p style="margin:12px 0 0">${btn("signout","",t("signout"))}</p>`);
 },
 budget(){
  const items=S.plan.filter(x=>x.date.startsWith(month)),days=[...new Set(items.map(x=>x.date))].sort().reverse();
@@ -184,7 +258,7 @@ reports(){
  const tx=S.tx.filter(x=>x.date.startsWith(scope)),dues=S.dues.filter(d=>!d.done&&d.date.startsWith(scope));
  const keys=[...new Set([...tx.map(x=>x.date.slice(0,len)),...dues.map(d=>d.date.slice(0,len))])].sort().reverse();
  const calc=k=>({i:sum(tx.filter(x=>x.type==="income"&&x.date.startsWith(k))),e:sum(tx.filter(x=>x.type==="expense"&&x.date.startsWith(k))),d:sum(dues.filter(x=>x.date.startsWith(k)))});
- const st=(l,v,c)=>`<span style="display:block;background:var(--bg);border-radius:12px;padding:8px 10px;font-size:12px">${l}<b class="${c}" style="display:block;font-size:14px">${rs(v)}</b></span>`;
+ const st=(l,v,c)=>`<span style="display:block;background:var(--tile);border-radius:12px;padding:8px 10px;font-size:12px">${l}<b class="${c}" style="display:block;font-size:14px">${rs(v)}</b></span>`;
  const tot=calc(scope),net=Math.round((tot.i-tot.e)*100)/100;
  const seg=`<div style="display:flex;gap:6px;margin-bottom:10px">${[["day","daily"],["month","monthly"],["year","yearly"]].map(([k,l])=>`<button type="button" data-a="rp" data-id="${k}" class="${k===rp?"main":""}" style="flex:1;width:auto">${t(l)}</button>`).join("")}</div>`;
  const head=rp==="day"?month:rp==="month"?month.slice(0,4):t("allYears");
@@ -236,7 +310,7 @@ V.staff=function(){
  const sName=s=>`<span style="font-size:20px;font-weight:700;color:${col(s)}">${esc(s.name)}</span>`;
  const sCard=(s,tag,attrs="")=>{const st=stats(s),n=parseInt(col(s).slice(1),16),ink=((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>150?"#000":"#fff";
   return`<${tag} class="cl" style="--c:${col(s)}" ${attrs}><span class="top"><span class="av" style="color:${ink}">${esc([...s.name.trim()][0]||"?")}</span><span>${sName(s)}</span></span><span class="grid"><span>${t("paidOut")}<b class="in">${rs(st.paid)}</b></span><span>${t("toPay")}<b>${rs(st.open)}</b></span></span></${tag}>`};
- const stat=(l,v,c)=>`<span style="display:block;background:var(--bg);border-radius:12px;padding:8px 10px;font-size:12px">${l}<b class="${c}" style="display:block;font-size:15px">${rs(v)}</b></span>`;
+ const stat=(l,v,c)=>`<span style="display:block;background:var(--tile);border-radius:12px;padding:8px 10px;font-size:12px">${l}<b class="${c}" style="display:block;font-size:15px">${rs(v)}</b></span>`;
  const s=S.staff.find(x=>x.id===staffSel);
  if(s){
   const st=stats(s),m=new Map();
@@ -260,7 +334,7 @@ const isDark=()=>S.theme?S.theme==="dark":matchMedia("(prefers-color-scheme: dar
 function paintTheme(){
  if(S.theme)document.documentElement.dataset.theme=S.theme;else delete document.documentElement.dataset.theme;
  const b=$("theme"),label=isDark()?"Light mode":"Dark mode";
- b.textContent=isDark()?"☀️":"🌙";b.title=label;b.setAttribute("aria-label",label);
+ b.innerHTML=isDark()?IC('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>',20):IC('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',20);b.title=label;b.setAttribute("aria-label",label);
 }
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",paintTheme);
 function render(){
@@ -269,7 +343,8 @@ function render(){
  document.documentElement.lang=S.lang;
  $("title").textContent=t("title");$("lang").textContent=S.lang==="en"?"සිංහල":"English";
  $("app").innerHTML=V[tab]();
- $("nav").innerHTML=Object.keys(V).map(k=>`<button class="${k===tab?"on":""}" data-tab="${k}">${t(k)}</button>`).join("");
+ $("nav").innerHTML=Object.keys(V).map(k=>`<button type="button" class="${k===tab?"on":""}" data-tab="${k}" aria-label="${t(k)}"><i class="ni"><svg viewBox="0 0 24 24" aria-hidden="true">${NI[k]||""}</svg></i><span>${t(k)}</span></button>`).join("");
+ document.querySelectorAll("#app .big").forEach(e=>{if(!e.children.length)e.innerHTML=esc(e.textContent).replace(/(\.\d\d)$/,'<span class="cents">$1</span>')});
  document.documentElement.style.setProperty("--navh",$("nav").offsetHeight+"px");
 }
 document.addEventListener("submit",e=>{
@@ -335,6 +410,8 @@ document.addEventListener("click",e=>{
  if(a==="dwork"){if(!confirm(t("sure")))return;S.work=S.work.filter(x=>x.id!==id);save();return render()}
  if(a==="dstaff"){if(!confirm(t("sure")))return;S.staff=S.staff.filter(x=>x.id!==id);staffSel=null;save();return render()}
  if(a==="rp"){rp=id;return render()}
+ if(a==="eye"){hideBal=!hideBal;try{localStorage.setItem("mm-hide",hideBal?"1":"0")}catch(e){}return render()}
+ if(a==="qtype"||a==="qadd"){if(a==="qtype"){type=id;render()}const f=$("txform");if(f){f.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>f.querySelector("[name=amount]")?.focus({preventScroll:true}),350)}return}
  if(a==="toggleDue"){dueOpen=!dueOpen;return render()}
  if(a==="open"){tab="due";newClient=false;newDue=false;client=id;scrollTo(0,0);return render()}
  if(a==="restore")return $("file").click();
