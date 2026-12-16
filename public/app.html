@@ -163,7 +163,7 @@ si:{title:"මගේ මුදල්",home:"මුල් පිටුව",budget
 const KEY="mymoney1",blank=()=>({lang:"en",tx:[],budget:0,goals:[],loans:[],dues:[],people:[],plan:[],staff:[],work:[],trips:[],events:[]});
 let S=blank();try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 const pad=n=>String(n).padStart(2,"0"),ym=d=>d.getFullYear()+"-"+pad(d.getMonth()+1),today=()=>ym(new Date())+"-"+pad(new Date().getDate());
-let tab="home",month=ym(new Date()),type="expense",client=null,newClient=false,newDue=false,dueOpen=false,rp="day",staffSel=null,hideBal=false,bt="daily",memNew=false,tripNew=false,tripSel=null,eventSel=null;try{hideBal=localStorage.getItem("mm-hide")==="1"}catch(e){}
+let tab="home",month=ym(new Date()),type="expense",client=null,newClient=false,newDue=false,dueOpen=false,rp="day",staffSel=null,hideBal=false,bt="daily",memNew=false,tripNew=false,expTrip=null,tripSel=null,eventSel=null;try{hideBal=localStorage.getItem("mm-hide")==="1"}catch(e){}
 const ck=n=>String(n).trim().replace(/\s+/g," ").toLowerCase();
 const PAL=["#e6194b","#2f80ed","#1f9d55","#e67e22","#9b51e0","#0097a7","#d63384","#a0722a","#6c7a1f","#5c6bc0"];
 const person=k=>S.people.find(p=>ck(p.name)===k);
@@ -394,7 +394,7 @@ document.addEventListener("submit",e=>{
 
  if(f==="trip"){const n=(d.name||"").trim(),days=Math.round(+d.days);if(!n)return alert(t("tNeedName"));if(!(days>=1&&days<=60))return alert(t("badDays2"));S.trips.push({id,name:n,start:date,days,members:[],items:[]});tripNew=false;tripSel=id;save();scrollTo(0,0);return render()}
  if(f==="member"){const tr=curTrip(),n=(d.name||"").trim(),from=+d.from,to=+d.to;if(!tr)return;if(!n)return alert(t("tNeedName"));if(from>to)return alert(t("badRange"));tr.members.push({id,name:n,from,to});memNew=false;save();scrollTo(0,0);return render()}
- if(f==="texp"){const tr=curTrip(),n=(d.name||"").trim(),who=new FormData(e.target).getAll("who"),cf=+d.cf,ct=+d.ct;if(!tr)return;if(!n)return alert(t("tNeedName"));if(!a)return alert(t("bad"));
+ if(f==="texp"){const tr=S.trips.find(x=>x.id===d.trip)||curTrip(),n=(d.name||"").trim(),who=new FormData(e.target).getAll("who"),cf=+d.cf,ct=+d.ct;if(!tr)return;if(!n)return alert(t("tNeedName"));if(!a)return alert(t("bad"));
   if(d.smode==="some"){if(!who.length)return alert(t("pickOne"))}else if(cf>ct)return alert(t("badRange"));
   tr.items.push({id,name:n,amount:a,day:+d.day,mode:d.smode==="some"?"some":"all",who:d.smode==="some"?who:[],from:d.smode==="some"?1:cf,to:d.smode==="some"?tr.days:ct});save();return render()}
  if(f==="event"){const n=(d.name||"").trim();if(!n)return alert(t("tNeedName"));if(!a)return alert(t("bad"));S.events.push({id,name:n,date,budget:a,items:[]});eventSel=id;save();scrollTo(0,0);return render()}
@@ -452,11 +452,19 @@ const vbars=(data,legend)=>{
 };
 const statBox=(l,v,c)=>`<span style="display:block;background:var(--tile);border-radius:12px;padding:8px 10px;font-size:12px">${l}<b class="${c||""}" style="display:block;font-size:15px">${rs(v)}</b></span>`;
 
+const expFormCard=tr=>{const M=tr.members;
+ const pick=`<select name="trip" id="expTrip" aria-label="${t("trips")}">${S.trips.map(x=>`<option value="${x.id}" ${x.id===tr.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select>`;
+ if(!M.length)return card(t("addTExp"),pick+`<p class="mu">${t("noMembers")}</p>`);
+ return card(t("addTExp"),`<form data-f="texp">${pick}${inp("name",t("item"))}${inp("amount",t("amount"),"number")}<label>${t("boughtDay")}<select name="day">${dayOpts(tr,1)}</select></label><label>${t("splitMode")}<select name="smode"><option value="all">${t("splitAll")}</option><option value="some">${t("splitSome")}</option></select></label>
+  <div id="sAll"><label>${t("coverFrom")}<select name="cf">${dayOpts(tr,1)}</select></label><label>${t("coverTo")}<select name="ct">${dayOpts(tr,tr.days)}</select></label></div>
+  <div id="sSome" hidden><div class="mu">${t("pickWho")}</div><div class="chips">${M.map(m=>`<label class="chk"><input type="checkbox" name="who" value="${m.id}"><span>${esc(m.name)}</span></label>`).join("")}</div></div>
+  <button class="main">${t("add")}</button></form>`);
+};
 function tripView(){
  const tr=curTrip();
  if(!tr){
  if(tripNew)return `<p>${btn("tripnewback","","← "+t("back"))}</p>`+card(t("newTrip"),`<form data-f="trip">${inp("name",t("tripName"))}<label>${t("startDate")}${inp("date",t("startDate"),"date",today())}</label><label>${t("daysN")}<input name="days" type="number" min="1" max="60" step="1" inputmode="numeric" value="3" required></label><button class="main">${t("createTrip")}</button></form>`);
-  return card(t("trips"),S.trips.map(x=>{const c=tripCalc(x);return`<div class="row"><div><b>${esc(x.name)}</b><small>${esc(x.start)} · ${x.days} ${t("tDays")} · ${x.members.length} ${t("tPeople")}</small></div><div class="acts"><b>${rs(c.total/100)}</b>${btn("tripopen",x.id,t("tOpen"))}</div></div>`}).join("")||none())+fab("newtrip",t("newTrip"));
+  return (S.trips.length?expFormCard(S.trips.find(x=>x.id===expTrip)||S.trips[0]):"")+card(t("trips"),S.trips.map(x=>{const c=tripCalc(x);return`<div class="row"><div><b>${esc(x.name)}</b><small>${esc(x.start)} · ${x.days} ${t("tDays")} · ${x.members.length} ${t("tPeople")}</small></div><div class="acts"><b>${rs(c.total/100)}</b>${btn("tripopen",x.id,t("tOpen"))}</div></div>`}).join("")||none())+fab("newtrip",t("newTrip"));
  }
  if(memNew)return `<p>${btn("memback","","← "+t("back"))}</p>`+card(t("addMember")+" · "+esc(tr.name),`<form data-f="member">${inp("name",t("mName"))}<label>${t("joinDay")}<select name="from">${dayOpts(tr,1)}</select></label><label>${t("leaveDay")}<select name="to">${dayOpts(tr,tr.days)}</select></label><button class="main">${t("saveBtn")}</button></form>`);
  const{total,per}=tripCalc(tr),M=tr.members,col=i=>PAL[i%PAL.length],pt=m=>per[m.id].shared+per[m.id].own;
@@ -469,15 +477,12 @@ function tripView(){
   +card(t("costByItem"),donutC([...tr.items].sort((a,b)=>b.amount-a.amount).map((x,i)=>({l:x.name,v:x.amount,c:col(i)})))):"";
  const memCard=card(t("members"),M.map((m,i)=>`<div class="row"><div><span class="dot" style="background:${col(i)}"></span><b>${esc(m.name)}</b><small>${esc(dayLab(tr,m.from))} → ${esc(dayLab(tr,m.to))}</small></div><div class="acts">${btn("dmember",m.id,"✕")}</div></div>`).join("")||none())
 ;
- const expForm=card(t("addTExp"),`<form data-f="texp">${inp("name",t("item"))}${inp("amount",t("amount"),"number")}<label>${t("boughtDay")}<select name="day">${dayOpts(tr,1)}</select></label><label>${t("splitMode")}<select name="smode"><option value="all">${t("splitAll")}</option><option value="some">${t("splitSome")}</option></select></label>
-  <div id="sAll"><label>${t("coverFrom")}<select name="cf">${dayOpts(tr,1)}</select></label><label>${t("coverTo")}<select name="ct">${dayOpts(tr,tr.days)}</select></label></div>
-  <div id="sSome" hidden><div class="mu">${t("pickWho")}</div><div class="chips">${M.map(m=>`<label class="chk"><input type="checkbox" name="who" value="${m.id}"><span>${esc(m.name)}</span></label>`).join("")}</div></div>
-  <button class="main">${t("add")}</button></form>`);
+
  const expList=card(t("expList"),[...tr.items].sort((a,b)=>a.day-b.day).map(x=>{const names=(x.who||[]).map(id=>M.find(m=>m.id===id)?.name).filter(Boolean);
   return`<div class="row"><div>${esc(x.name)}<small>${esc(dayLab(tr,x.day))}</small><small>${x.mode==="some"&&names.length?esc(names.join(", ")):t("sharedShort")+" · "+t("tDay")+" "+x.from+"–"+x.to}</small></div><div class="acts"><b>${rs(x.amount)}</b>${btn("dtexp",x.id,"✕")}</div></div>`}).join("")||none());
  return `<p>${btn("tripback","","← "+t("back"))}</p>`
   +card(esc(tr.name),`<div class="mu">${esc(tr.start)} → ${esc(end)} · ${tr.days} ${t("tDays")} · ${M.length} ${t("tPeople")}</div><div class="mu" style="margin-top:8px">${t("tripTotal")}</div><div class="big">${rs(total/100)}</div>`)
-  +(M.length?expForm:"")+people+charts+memCard+expList+`<p>${btn("dtrip",tr.id,t("delTrip"))}</p>`+fab("newmember",t("addMember"));
+  +people+charts+memCard+expList+`<p>${btn("dtrip",tr.id,t("delTrip"))}</p>`+fab("newmember",t("addMember"));
 }
 
 function eventView(){
@@ -525,6 +530,7 @@ window.addEventListener("resize",mpClose);
 document.addEventListener("change",e=>{
  if(e.target.id==="cat")$("dueBox").hidden=!(e.target.value==="11"&&type==="income");
  if(e.target.id==="type"){type=e.target.value;render()}
+ if(e.target.id==="expTrip"){expTrip=e.target.value;render()}
  if(e.target.name==="smode"){const some=e.target.value==="some";$("sAll").hidden=some;$("sSome").hidden=!some}
  if(e.target.id==="file"&&e.target.files[0])e.target.files[0].text().then(s=>{
   try{const d=JSON.parse(s);if(!["tx","goals","loans","dues"].every(k=>Array.isArray(d[k])))throw 0;
