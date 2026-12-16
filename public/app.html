@@ -312,7 +312,7 @@ reports(){
  const bars=data.map((x,j)=>{const x0=4+j*slot+(slot-3*bw)/2;return[["i",x.i],["e",x.e],["d",x.d]].map(([c,v],n)=>{const h=v/mx*130;return`<rect x="${(x0+n*bw).toFixed(1)}" y="${(140-h).toFixed(1)}" width="${(bw-1).toFixed(1)}" height="${h.toFixed(1)}" rx="2" style="fill:${C[c]}"><title>${esc(x.k)}: ${rs(v)}</title></rect>`}).join("")+`<text x="${(4+j*slot+slot/2).toFixed(1)}" y="157" text-anchor="middle" font-size="10" style="fill:var(--mu)">${esc(lab(x.k))}</text>`}).join("");
  const leg=(items)=>`<div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px">${items.map(([l,c])=>`<span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:${c}"></span>${l}</span>`).join("")}</div>`;
  const donut=(items,center)=>{const tt=items.reduce((a,x)=>a+x.v,0);if(!tt)return none();let off=25;
-  const arcs=items.filter(x=>x.v>0).map(x=>{const p=x.v/tt*100,el=`<circle cx="21" cy="21" r="15.9155" fill="none" stroke-width="7" stroke-dasharray="${p.toFixed(3)} ${(100-p).toFixed(3)}" stroke-dashoffset="${off.toFixed(3)}" style="stroke:${x.c}"><title>${esc(x.l)}: ${rs(x.v)}</title></circle>`;off-=p;return el}).join("");
+  const arcs=items.filter(x=>x.v>0).map(x=>{const p=x.v/tt*100,el=`<circle cx="21" cy="21" r="15.9155" fill="none" stroke-width="7" ${p>=99.99?"":`stroke-dasharray="${p.toFixed(3)} ${(100-p).toFixed(3)}" stroke-dashoffset="${off.toFixed(3)}"`} style="stroke:${x.c}"><title>${esc(x.l)}: ${rs(x.v)}</title></circle>`;off-=p;return el}).join("");
   return`<svg viewBox="0 0 42 42" style="width:190px;max-width:70%;display:block;margin:0 auto" role="img"><circle cx="21" cy="21" r="15.9155" fill="none" stroke-width="7" style="stroke:var(--ln)"/>${arcs}</svg>`+items.filter(x=>x.v>0).map(x=>`<div class="row"><div><span style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:${x.c}"></span>${esc(x.l)}</div><div><b>${rs(x.v)}</b> <span class="mu">${Math.round(x.v/tt*100)}%</span></div></div>`).join("")};
  const rec=S.dues.filter(d=>d.done&&(d.got||d.date).startsWith(scope)).sort((a,b)=>(b.got||b.date).localeCompare(a.got||a.date)),byC=new Map();
  rec.forEach(d=>{const k=ck(d.name);if(!byC.has(k))byC.set(k,[]);byC.get(k).push(d)});
@@ -338,7 +338,7 @@ due(){
  if(c&&newDue)return `<p>${btn("backdue","","← "+t("back"))}</p>`+card(t("addDue"),`<p style="margin:0 0 10px">${big(c.name)}</p><form data-f="due"><input type="hidden" name="name" value="${esc(c.name)}">${inp("event",t("event"))}${inp("amount",t("amount"),"number")}${inp("date",t("date"),"date",today())}<button class="main">${t("add")}</button></form>`);
  if(newClient)return `<p>${btn("back","","← "+t("back"))}</p>`+card(t("addClient"),nameForm());
  const form=name=>card(t("addDue"),`<form data-f="due"><input name="name" list="names" placeholder="${t("from")}" aria-label="${t("from")}" value="${esc(name)}" autocomplete="off"><datalist id="names">${list.map(x=>`<option value="${esc(x.name)}">`).join("")}</datalist>${inp("event",t("event"))}${inp("amount",t("amount"),"number")}${inp("date",t("date"),"date",today())}<button class="main">${t("add")}</button></form>`);
- if(c)return `<p>${btn("back","","← "+t("back"))}</p>`+clientCard(c,"section")+card(t("editClient"),`<form data-f="color"><input name="name" aria-label="${t("cname")}" value="${esc(c.name)}" required>${colorInput(person(c.key)?.color)}<button class="main">${t("saveBtn")}</button></form>`)+(c.all.length?"":`<p>${btn("dclient",esc(c.key),t("del"))}</p>`)+card(t("events"),events(c.all)||none())+card(t("pending"),[...c.all].filter(d=>!d.done).sort(byDate).map(row).join("")||none())+fab("newdue",t("addDue"));
+ if(c)return `<p>${btn("back","","← "+t("back"))}</p>`+clientCard(c,"section")+`<p class="pdfb">${btn("pdfclient","","📤 "+t("pdfShare"))}${btn("pdfclientsave","","💾 "+t("pdfSave"))}</p>`+card(t("editClient"),`<form data-f="color"><input name="name" aria-label="${t("cname")}" value="${esc(c.name)}" required>${colorInput(person(c.key)?.color)}<button class="main">${t("saveBtn")}</button></form>`)+(c.all.length?"":`<p>${btn("dclient",esc(c.key),t("del"))}</p>`)+card(t("events"),events(c.all)||none())+card(t("pending"),[...c.all].filter(d=>!d.done).sort(byDate).map(row).join("")||none())+fab("newdue",t("addDue"));
  const open=S.dues.filter(d=>!d.done).sort(byDate);
  return `<h2 class="sec">${t("clients")}</h2>`+(list.map(x=>clientCard(x,"button",`type="button" data-a="client" data-id="${esc(x.key)}"`)).join("")||none())
  +card(t("pending"),`<div class="big">${rs(sum(open))}</div>`+(open.map(row).join("")||none()))
@@ -455,7 +455,7 @@ const tripCalc=tr=>{
  return{total,per};
 };
 const donutC=items=>{const tt=items.reduce((a,x)=>a+x.v,0);if(!tt)return none();let off=25;
- const arcs=items.filter(x=>x.v>0).map(x=>{const p=x.v/tt*100,el=`<circle cx="21" cy="21" r="15.9155" fill="none" stroke-width="7" stroke-dasharray="${p.toFixed(3)} ${(100-p).toFixed(3)}" stroke-dashoffset="${off.toFixed(3)}" style="stroke:${x.c}"><title>${esc(x.l)}: ${rs(x.v)}</title></circle>`;off-=p;return el}).join("");
+ const arcs=items.filter(x=>x.v>0).map(x=>{const p=x.v/tt*100,el=`<circle cx="21" cy="21" r="15.9155" fill="none" stroke-width="7" ${p>=99.99?"":`stroke-dasharray="${p.toFixed(3)} ${(100-p).toFixed(3)}" stroke-dashoffset="${off.toFixed(3)}"`} style="stroke:${x.c}"><title>${esc(x.l)}: ${rs(x.v)}</title></circle>`;off-=p;return el}).join("");
  return`<svg viewBox="0 0 42 42" style="width:190px;max-width:70%;display:block;margin:0 auto" role="img"><circle cx="21" cy="21" r="15.9155" fill="none" stroke-width="7" style="stroke:var(--ln)"/>${arcs}</svg>`+items.filter(x=>x.v>0).map(x=>`<div class="row"><div><span class="dot" style="background:${x.c}"></span>${esc(x.l)}</div><div><b>${rs(x.v)}</b> <span class="mu">${Math.round(x.v/tt*100)}%</span></div></div>`).join("");
 };
 const vbars=(data,legend)=>{
@@ -530,6 +530,12 @@ async function makePDF(title,html){
 
  document.body.appendChild(host);
  host.querySelectorAll("svg").forEach(sv=>{const r=sv.getBoundingClientRect();sv.setAttribute("width",Math.round(r.width));sv.setAttribute("height",Math.round(r.height));sv.removeAttribute("style")});
+ await Promise.all([...host.querySelectorAll("svg")].map(sv=>new Promise(ok=>{
+  const w=+sv.getAttribute("width"),h=+sv.getAttribute("height"),img=new Image();
+  img.onload=()=>{const c=document.createElement("canvas");c.width=w*2;c.height=h*2;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);const out=new Image();out.width=w;out.height=h;out.style.cssText="display:block;margin:0 auto";out.src=c.toDataURL("image/png");sv.replaceWith(out);ok()};
+  img.onerror=()=>ok();
+  img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(sv));
+ })));
  try{
   const rep=host.firstChild,base=rep.getBoundingClientRect().top,SC=2,W=794,PH=1123,M=40,H=PH-2*M;
   const total=Math.ceil(rep.getBoundingClientRect().height);
@@ -571,7 +577,19 @@ async function deliverPDF(kind,title,html,share){
  finally{btns.forEach((b,i)=>{b.disabled=false;b.textContent=old[i]})}
 }
 const doPrint=(title,html,share)=>deliverPDF(share?"s":"d",title,html,share);
-const tbl=(head,rows)=>`<table><thead><tr>${head.map((h,i)=>`<th class="${i?"n":""}">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${i&&/^(Rs\.|-Rs\.)/.test(c)?"n":""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+const tbl=(head,rows)=>{const isN=r=>/^(-?Rs\.)/.test(String(r).replace(/<[^>]*>/g,"")),num=head.map((_,i)=>i>0&&rows.some(r=>isN(r[i])));return`<table><thead><tr>${head.map((h,i)=>`<th class="${num[i]?"n":""}">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${num[i]?"n":""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`};
+function clientPDF(c,share){
+ const col=okHex(person(c.key)?.color)?person(c.key).color:"#111",ev=d=>esc(d.event||t("noEvent"));
+ const got=c.all.filter(d=>d.done).sort((a,b)=>(b.got||b.date).localeCompare(a.got||a.date)),wait=c.all.filter(d=>!d.done).sort((a,b)=>a.date.localeCompare(b.date));
+ const m=new Map();c.all.forEach(d=>{const k=ck(d.event||"");if(!m.has(k))m.set(k,{n:d.event||t("noEvent"),r:0,w:0});const o=m.get(k);if(d.done)o.r+=Math.round(d.amount*100);else o.w+=Math.round(d.amount*100)});
+ const evs=[...m.values()];
+ doPrint(c.name,`<h1 style="color:${col}">${esc(c.name)}</h1><p class="sub">${t("clients")}</p>`
+  +`<div class="row"><span>${t("paidMe")}</span><b>${rs(c.paid)}</b></div><div class="row"><span>${t("pending")}</span><b>${rs(c.open)}</b></div>`
+  +(evs.length?`<h2>${t("events")}</h2>`+tbl([t("event"),t("got"),t("pending")],evs.map(o=>[esc(o.n),rs(o.r/100),rs(o.w/100)])):"")
+  +(got.length?`<h2>${t("got")}</h2>`+tbl([t("date"),t("event"),t("amount")],got.map(d=>[esc(d.got||d.date),ev(d),rs(d.amount)])):"")
+  +(wait.length?`<h2>${t("pending")}</h2>`+tbl([t("date"),t("event"),t("amount")],wait.map(d=>[esc(d.date)+(d.date<today()?` (${t("overdue")})`:""),ev(d),rs(d.amount)])):"")
+  +(got.length?`<div class="ch"><h2>${t("recvReport")}</h2>${donutC(evs.filter(o=>o.r>0).map((o,i)=>({l:o.n,v:o.r/100,c:PAL[i%PAL.length]})))}</div>`:""),share);
+}
 function tripPDF(tr,share){
  const{total,per}=tripCalc(tr),M=tr.members,col=i=>PAL[i%PAL.length],pt=m=>per[m.id].shared+per[m.id].own;
  const people=M.length?`<h2>${t("perPerson")}</h2>`+tbl([t("mName"),t("tDays"),t("shared"),t("own"),t("amount")],M.map(m=>[esc(m.name),`${t("tDay")} ${m.from}–${m.to} (${m.to-m.from+1})`,rs(per[m.id].shared/100),rs(per[m.id].own/100),`<b>${rs(pt(m)/100)}</b>`]))
@@ -644,6 +662,7 @@ document.addEventListener("click",e=>{
  if(a==="dwork"){if(!confirm(t("sure")))return;S.work=S.work.filter(x=>x.id!==id);save();return render()}
  if(a==="dstaff"){const open=S.work.filter(w=>w.staffId===id&&!w.paid).length;if(!confirm(t("delStaffAsk")+(open?"\n\n"+t("delStaffOpen")+": "+open:"")))return;S.work=S.work.filter(w=>w.staffId!==id);S.staff=S.staff.filter(x=>x.id!==id);staffSel=null;save();return render()}
 
+ if(a==="pdfclient"||a==="pdfclientsave"){const c=clients().find(x=>x.key===client);return c&&clientPDF(c,a==="pdfclient")}
  if(a==="pdftrip")return tripPDF(curTrip(),true);
  if(a==="pdftripsave")return tripPDF(curTrip(),false);
  if(a==="pdfevent")return eventPDF(curEvent(),true);
