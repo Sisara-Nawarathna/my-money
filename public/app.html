@@ -163,7 +163,7 @@ si:{title:"මගේ මුදල්",home:"මුල් පිටුව",budget
 const KEY="mymoney1",blank=()=>({lang:"en",tx:[],budget:0,goals:[],loans:[],dues:[],people:[],plan:[],staff:[],work:[],trips:[],events:[]});
 let S=blank();try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 const pad=n=>String(n).padStart(2,"0"),ym=d=>d.getFullYear()+"-"+pad(d.getMonth()+1),today=()=>ym(new Date())+"-"+pad(new Date().getDate());
-let tab="home",month=ym(new Date()),type="expense",client=null,newClient=false,newDue=false,dueOpen=false,rp="day",staffSel=null,hideBal=false,bt="daily",memNew=false,tripSel=null,eventSel=null;try{hideBal=localStorage.getItem("mm-hide")==="1"}catch(e){}
+let tab="home",month=ym(new Date()),type="expense",client=null,newClient=false,newDue=false,dueOpen=false,rp="day",staffSel=null,hideBal=false,bt="daily",memNew=false,tripNew=false,tripSel=null,eventSel=null;try{hideBal=localStorage.getItem("mm-hide")==="1"}catch(e){}
 const ck=n=>String(n).trim().replace(/\s+/g," ").toLowerCase();
 const PAL=["#e6194b","#2f80ed","#1f9d55","#e67e22","#9b51e0","#0097a7","#d63384","#a0722a","#6c7a1f","#5c6bc0"];
 const person=k=>S.people.find(p=>ck(p.name)===k);
@@ -392,7 +392,7 @@ document.addEventListener("submit",e=>{
   client=k;save();return render();
  }
 
- if(f==="trip"){const n=(d.name||"").trim(),days=Math.round(+d.days);if(!n)return alert(t("tNeedName"));if(!(days>=1&&days<=60))return alert(t("badDays2"));S.trips.push({id,name:n,start:date,days,members:[],items:[]});tripSel=id;save();scrollTo(0,0);return render()}
+ if(f==="trip"){const n=(d.name||"").trim(),days=Math.round(+d.days);if(!n)return alert(t("tNeedName"));if(!(days>=1&&days<=60))return alert(t("badDays2"));S.trips.push({id,name:n,start:date,days,members:[],items:[]});tripNew=false;tripSel=id;save();scrollTo(0,0);return render()}
  if(f==="member"){const tr=curTrip(),n=(d.name||"").trim(),from=+d.from,to=+d.to;if(!tr)return;if(!n)return alert(t("tNeedName"));if(from>to)return alert(t("badRange"));tr.members.push({id,name:n,from,to});memNew=false;save();scrollTo(0,0);return render()}
  if(f==="texp"){const tr=curTrip(),n=(d.name||"").trim(),who=new FormData(e.target).getAll("who"),cf=+d.cf,ct=+d.ct;if(!tr)return;if(!n)return alert(t("tNeedName"));if(!a)return alert(t("bad"));
   if(d.smode==="some"){if(!who.length)return alert(t("pickOne"))}else if(cf>ct)return alert(t("badRange"));
@@ -455,8 +455,8 @@ const statBox=(l,v,c)=>`<span style="display:block;background:var(--tile);border
 function tripView(){
  const tr=curTrip();
  if(!tr){
-  return card(t("trips"),S.trips.map(x=>{const c=tripCalc(x);return`<div class="row"><div><b>${esc(x.name)}</b><small>${esc(x.start)} · ${x.days} ${t("tDays")} · ${x.members.length} ${t("tPeople")}</small></div><div class="acts"><b>${rs(c.total/100)}</b>${btn("tripopen",x.id,t("tOpen"))}</div></div>`}).join("")||none())
-   +card(t("newTrip"),`<form data-f="trip">${inp("name",t("tripName"))}<label>${t("startDate")}${inp("date",t("startDate"),"date",today())}</label><label>${t("daysN")}<input name="days" type="number" min="1" max="60" step="1" inputmode="numeric" value="3" required></label><button class="main">${t("createTrip")}</button></form>`);
+ if(tripNew)return `<p>${btn("tripnewback","","← "+t("back"))}</p>`+card(t("newTrip"),`<form data-f="trip">${inp("name",t("tripName"))}<label>${t("startDate")}${inp("date",t("startDate"),"date",today())}</label><label>${t("daysN")}<input name="days" type="number" min="1" max="60" step="1" inputmode="numeric" value="3" required></label><button class="main">${t("createTrip")}</button></form>`);
+  return card(t("trips"),S.trips.map(x=>{const c=tripCalc(x);return`<div class="row"><div><b>${esc(x.name)}</b><small>${esc(x.start)} · ${x.days} ${t("tDays")} · ${x.members.length} ${t("tPeople")}</small></div><div class="acts"><b>${rs(c.total/100)}</b>${btn("tripopen",x.id,t("tOpen"))}</div></div>`}).join("")||none())+fab("newtrip",t("newTrip"));
  }
  if(memNew)return `<p>${btn("memback","","← "+t("back"))}</p>`+card(t("addMember")+" · "+esc(tr.name),`<form data-f="member">${inp("name",t("mName"))}<label>${t("joinDay")}<select name="from">${dayOpts(tr,1)}</select></label><label>${t("leaveDay")}<select name="to">${dayOpts(tr,tr.days)}</select></label><button class="main">${t("saveBtn")}</button></form>`);
  const{total,per}=tripCalc(tr),M=tr.members,col=i=>PAL[i%PAL.length],pt=m=>per[m.id].shared+per[m.id].own;
@@ -477,7 +477,7 @@ function tripView(){
   return`<div class="row"><div>${esc(x.name)}<small>${esc(dayLab(tr,x.day))}</small><small>${x.mode==="some"&&names.length?esc(names.join(", ")):t("sharedShort")+" · "+t("tDay")+" "+x.from+"–"+x.to}</small></div><div class="acts"><b>${rs(x.amount)}</b>${btn("dtexp",x.id,"✕")}</div></div>`}).join("")||none());
  return `<p>${btn("tripback","","← "+t("back"))}</p>`
   +card(esc(tr.name),`<div class="mu">${esc(tr.start)} → ${esc(end)} · ${tr.days} ${t("tDays")} · ${M.length} ${t("tPeople")}</div><div class="mu" style="margin-top:8px">${t("tripTotal")}</div><div class="big">${rs(total/100)}</div>`)
-  +people+charts+memCard+(M.length?expForm:"")+expList+`<p>${btn("dtrip",tr.id,t("delTrip"))}</p>`+fab("newmember",t("addMember"));
+  +(M.length?expForm:"")+people+charts+memCard+expList+`<p>${btn("dtrip",tr.id,t("delTrip"))}</p>`+fab("newmember",t("addMember"));
 }
 
 function eventView(){
@@ -535,7 +535,7 @@ document.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
  if(b.id==="theme"){S.theme=isDark()?"light":"dark";save();return paintTheme()}
  if(b.id==="lang"){S.lang=S.lang==="en"?"si":"en";save();return render()}
- if(b.dataset.tab){tab=b.dataset.tab;client=null;newClient=false;newDue=false;staffSel=null;memNew=false;tripSel=null;eventSel=null;scrollTo(0,0);return render()}
+ if(b.dataset.tab){tab=b.dataset.tab;client=null;newClient=false;newDue=false;staffSel=null;memNew=false;tripNew=false;tripSel=null;eventSel=null;scrollTo(0,0);return render()}
  const{a,id}=b.dataset;if(!a)return;
  if(a==="backup"){
   const file=new File([JSON.stringify(S)],"money-backup-"+today()+".json",{type:"application/json"});
@@ -551,9 +551,11 @@ document.addEventListener("click",e=>{
  if(a==="dwork"){if(!confirm(t("sure")))return;S.work=S.work.filter(x=>x.id!==id);save();return render()}
  if(a==="dstaff"){if(!confirm(t("sure")))return;S.staff=S.staff.filter(x=>x.id!==id);staffSel=null;save();return render()}
 
+ if(a==="newtrip"){tripNew=true;scrollTo(0,0);return render()}
+ if(a==="tripnewback"){tripNew=false;scrollTo(0,0);return render()}
  if(a==="newmember"){memNew=true;scrollTo(0,0);return render()}
  if(a==="memback"){memNew=false;scrollTo(0,0);return render()}
- if(a==="bt"){bt=id;memNew=false;tripSel=null;eventSel=null;return render()}
+ if(a==="bt"){bt=id;memNew=false;tripNew=false;tripSel=null;eventSel=null;return render()}
  if(a==="tripopen"){memNew=false;tripSel=id;scrollTo(0,0);return render()}
  if(a==="tripback"){memNew=false;tripSel=null;return render()}
  if(a==="eopen"){eventSel=id;scrollTo(0,0);return render()}
