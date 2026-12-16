@@ -231,7 +231,7 @@ let syncState="wait",pushTimer=0,busy=false,ver=0;
 const hasData=()=>["tx","dues","goals","plan","staff","work","people","trips","events"].some(k=>(S[k]||[]).length);
 const api=async(m,p,b)=>{const r=await fetch(p,{method:m,headers:b?{"content-type":"application/json"}:{},body:b?JSON.stringify(b):undefined,credentials:"same-origin"});let j={};try{j=await r.json()}catch(e){}return{s:r.status,j}};
 function paintSync(){const e=$("sync");if(!e)return;e.textContent=({ok:"☁✓",saving:"☁…",off:"☁✕",wait:"☁"}[syncState])+" "+t({ok:"syncOk",saving:"syncing",off:"syncOff",wait:"syncWait"}[syncState])}
-function showLogin(msg){const l=$("login");l.style.display="flex";$("loginTitle").textContent=t("login");$("un").placeholder=t("username");$("un").setAttribute("aria-label",t("username"));$("userHint").textContent=t("userHint");$("pw").placeholder=t("password");$("pw").setAttribute("aria-label",t("password"));$("loginBtn").textContent=t("login");$("loginErr").textContent=msg||"";setTimeout(()=>$("pw").focus(),50)}
+function showLogin(msg){const l=$("login");l.style.display="flex";$("loginTitle").textContent=t("login");$("un").placeholder=t("username");$("un").setAttribute("aria-label",t("username"));$("userHint").textContent=t("userHint");$("pw").placeholder=t("password");$("pw").setAttribute("aria-label",t("password"));$("loginBtn").textContent=t("login");$("loginErr").textContent=msg||"";try{const u=new URLSearchParams(location.search).get("u");if(u&&!$("un").value)$("un").value=u.slice(0,32)}catch(e){}setTimeout(()=>($("un").value?$("pw"):$("un")).focus(),50)}
 const hideLogin=()=>{$("login").style.display="none"};
 function switchUser(u){
  clearTimeout(pushTimer);USER=u;try{localStorage.setItem("mm-user",u)}catch(e){}
