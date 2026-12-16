@@ -52,6 +52,15 @@ input[type=date]::-webkit-calendar-picker-indicator,input[type=month]::-webkit-c
 input[type=color]{padding:4px}
 #month{display:inline-flex;align-items:center;justify-content:space-between;gap:14px;width:auto;min-width:min(100%,210px);margin:12px 0 0;border-radius:999px;background:var(--tile);color:var(--tx);border:1px solid var(--glass-b);padding:12px 16px;font:inherit;font-weight:600;cursor:pointer}
 #month svg{opacity:.65}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.chk{position:relative;display:inline-block}
+.chk input{position:absolute;opacity:0;width:1px;height:1px;padding:0;border:0}
+.chk span{display:inline-block;padding:9px 14px;border-radius:999px;background:var(--tile);border:1px solid var(--glass-b);font-weight:600;cursor:pointer}
+.chk input:checked+span{background:var(--ink);color:var(--inkfg)}
+.chk input:focus-visible+span{outline:2px solid var(--ac)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.sub{display:block;font-size:13px;color:var(--mu)}
+.mini{padding:2px 0 2px 17px;font-size:13px;color:var(--mu);display:flex;justify-content:space-between;gap:10px}
 #mp{position:fixed;z-index:60;width:min(300px,calc(100vw - 24px));padding:14px;border-radius:26px;background:var(--sheet);border:1px solid var(--glass-b);box-shadow:0 24px 60px rgba(20,40,60,.28);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
 #mp[hidden]{display:none}
 #mp .mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
@@ -149,12 +158,12 @@ nav span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowra
 <nav id="nav"></nav>
 <script>
 const T={
-en:{title:"My Money",home:"Home",budget:"Budget",reports:"Reports",goals:"Savings",loans:"Loans",due:"Due",balance:"Balance",income:"Income",expense:"Expense",month:"Month",add:"Add",amount:"Amount",note:"Note",date:"Date",category:"Category",recent:"Records this month",none:"Nothing here yet",setb:"Set monthly budget",spent:"Spent",over:"Over budget",byCat:"Spending by category",six:"Last 6 months",goal:"Goal name",target:"Target amount",addGoal:"Add savings goal",put:"Add money",take:"Take out",person:"Person or bank",borrowed:"I borrowed",lent:"I lent",addLoan:"Add loan",pay:"Record payment",left:"Left",from:"From whom / what",addDue:"Add due income",got:"Received",overdue:"Overdue",pending:"Waiting to receive",del:"Delete",hideBal:"Hide balance",showBal:"Show balance",recvReport:"Received payments",recvTotal:"Total received",recvCount:"Payments",recvList:"Received list",login:"Sign in",password:"Password",wrongPw:"Wrong password",tooMany:"Too many tries. Wait 15 minutes.",serverErr:"The server is not set up yet. Check the Vercel settings.",signout:"Sign out",syncOk:"Synced",syncing:"Saving",syncOff:"Offline",syncWait:"Waiting",conflictAsk:"The cloud data is different from the data on this device.\n\nOK = use the cloud data (changes on this device are lost)\nCancel = replace the cloud data with this device's data",chartBar:"Income, expense and due",chartOverview:"Overview",staff:"Staff",addStaff:"New employee profile",sname:"Employee name",paidOut:"Total paid",toPay:"Waiting to pay",work:"Work / event name",payNow:"Paid now",payLater:"Pay later (owed)",payBtn:"Pay",payAll:"Pay all waiting",paidOn:"Paid",staffMonth:"Paid this month",addWork:"Add work / payment",staffNeed:"Enter the employee name",addWorkNeed:"Create an employee first",daily:"Daily",monthly:"Monthly",yearly:"Yearly",net:"Net (income - expense)",dueAmt:"Due (waiting)",allYears:"All years",periodTotal:"Total",item:"Item name",addItem:"Add item",dayTotal:"Day subtotal",monthTotal:"Total",today:"Today",runTotal:"Subtotal so far",showAll:"Show all",showLess:"Show less",duePanel:"Due payments",recvMonth:"Received this month",viewAll:"View all",moreDue:"more waiting",pickClient:"Select client",reason:"Reason or event name",noClients:"Create a client profile first (Due tab)",undo:"Undo",undoAsk:"Move this back to waiting? The income record on Home will be removed.",editClient:"Edit name and colour",nameUsed:"Another client already has this name.",colour:"Client colour",changeColour:"Change colour",usedColour:"Another client already has this colour. Pick a different one.",addClient:"New client profile",cname:"Client name",saveBtn:"Save",needName:"Enter the client name",event:"Event name",events:"By event",noEvent:"No event name",clients:"Clients",paidMe:"Total paid to me",paid:"Paid",back:"Back",history:"History",sure:"Delete this?",ask:"Enter amount",bad:"Enter a valid amount",backup:"Save backup",restore:"Restore backup",restoreAsk:"Replace all current data with this backup?",badFile:"This is not a valid backup file",saveFail:"Could not save. Storage may be full or blocked.",sepNote:"Savings are tracked separately and do not change your balance.",cats:["Food","Transport","Bills","Home","Health","Education","Shopping","Other","Salary","Business","Gift","Due (client payment)","Staff payment"]},
-si:{title:"මගේ මුදල්",home:"මුල් පිටුව",budget:"අයවැය",reports:"වාර්තා",goals:"ඉතුරුම්",loans:"ණය",due:"ලැබීමට",balance:"ශේෂය",income:"ආදායම",expense:"වියදම",month:"මාසය",add:"එකතු කරන්න",amount:"මුදල",note:"සටහන",date:"දිනය",category:"වර්ගය",recent:"මේ මාසයේ ගනුදෙනු",none:"තවම කිසිවක් නැත",setb:"මාසික අයවැය සකසන්න",spent:"වියදම් කළා",over:"අයවැය ඉක්මවා ඇත",byCat:"වර්ග අනුව වියදම්",six:"පසුගිය මාස 6",goal:"ඉලක්කයේ නම",target:"ඉලක්ක මුදල",addGoal:"ඉතුරුම් ඉලක්කයක් එක් කරන්න",put:"මුදල් දමන්න",take:"මුදල් ගන්න",person:"පුද්ගලයා හෝ බැංකුව",borrowed:"මම ණයට ගත්තා",lent:"මම ණයට දුන්නා",addLoan:"ණයක් එක් කරන්න",pay:"ගෙවීමක් සටහන් කරන්න",left:"ඉතිරි",from:"කාගෙන් / කුමකින්",addDue:"ලැබිය යුතු මුදලක් එක් කරන්න",got:"ලැබුණා",overdue:"දිනය පසු වී ඇත",pending:"ලැබීමට ඇති මුදල",del:"මකන්න",hideBal:"ශේෂය සඟවන්න",showBal:"ශේෂය පෙන්වන්න",recvReport:"ලැබුණු ගෙවීම්",recvTotal:"ලැබුණු මුළු මුදල",recvCount:"ගෙවීම් ගණන",recvList:"ලැබුණු ගෙවීම් ලැයිස්තුව",login:"පිවිසෙන්න",password:"මුරපදය",wrongPw:"මුරපදය වැරදියි",tooMany:"උත්සාහ කිරීම් වැඩියි. මිනිත්තු 15ක් රැඳී සිටින්න.",serverErr:"සේවාදායකය තවම සකසා නැත. Vercel සැකසුම් පරීක්ෂා කරන්න.",signout:"ඉවත් වන්න",syncOk:"සමමුහුර්තයි",syncing:"සුරකිමින්",syncOff:"නොබැඳි",syncWait:"රැඳී සිටී",conflictAsk:"ක්ලවුඩ් දත්ත මෙම උපාංගයේ දත්ත වලට වඩා වෙනස්.\n\nOK = ක්ලවුඩ් දත්ත භාවිත කරන්න (මෙම උපාංගයේ වෙනස්කම් නැති වේ)\nCancel = ක්ලවුඩ් දත්ත මෙම උපාංගයේ දත්තවලින් ප්‍රතිස්ථාපනය කරන්න",chartBar:"ආදායම, වියදම සහ ලැබීමට ඇති",chartOverview:"සාරාංශය",staff:"සේවකයින්",addStaff:"නව සේවක ගිණුමක්",sname:"සේවකයාගේ නම",paidOut:"මුළු ගෙවූ මුදල",toPay:"ගෙවීමට ඇති",work:"වැඩේ / උත්සවයේ නම",payNow:"දැන් ගෙවා ඇත",payLater:"පසුව ගෙවන්න (ණය)",payBtn:"ගෙවන්න",payAll:"ගෙවීමට ඇති සියල්ල ගෙවන්න",paidOn:"ගෙවූ දිනය",staffMonth:"මේ මාසයේ ගෙවූ",addWork:"වැඩක් / ගෙවීමක් එක් කරන්න",staffNeed:"සේවකයාගේ නම ඇතුළත් කරන්න",addWorkNeed:"මුලින් සේවකයෙකු සාදන්න",daily:"දිනපතා",monthly:"මාසික",yearly:"වාර්ෂික",net:"ශුද්ධ (ආදායම - වියදම)",dueAmt:"ලැබීමට ඇති",allYears:"සියලු වසර",periodTotal:"මුළු එකතුව",item:"අයිතමයේ නම",addItem:"අයිතමයක් එක් කරන්න",dayTotal:"දවසේ උප එකතුව",monthTotal:"මුළු එකතුව",today:"අද",runTotal:"මෙතෙක් උප එකතුව",showAll:"සියල්ල පෙන්වන්න",showLess:"අඩුවෙන් පෙන්වන්න",duePanel:"ලැබිය යුතු ගෙවීම්",recvMonth:"මේ මාසයේ ලැබුණු",viewAll:"සියල්ල බලන්න",moreDue:"තවත් ලැබීමට ඇත",pickClient:"සේවාදායකයා තෝරන්න",reason:"හේතුව හෝ උත්සවයේ නම",noClients:"මුලින් සේවාදායක ගිණුමක් සාදන්න (ලැබීමට පිටුව)",undo:"ආපසු",undoAsk:"මෙය නැවත ලැබීමට ඇති ලැයිස්තුවට දමන්නද? මුල් පිටුවේ ආදායම් සටහන ඉවත් වේ.",editClient:"නම සහ වර්ණය වෙනස් කරන්න",nameUsed:"මෙම නම වෙනත් සේවාදායකයෙකුට ඇත.",colour:"සේවාදායකයාගේ වර්ණය",changeColour:"වර්ණය වෙනස් කරන්න",usedColour:"මෙම වර්ණය වෙනත් සේවාදායකයෙකුට ඇත. වෙනත් වර්ණයක් තෝරන්න.",addClient:"නව සේවාදායක ගිණුමක්",cname:"සේවාදායකයාගේ නම",saveBtn:"සුරකින්න",needName:"සේවාදායකයාගේ නම ඇතුළත් කරන්න",event:"උත්සවයේ / වැඩසටහනේ නම",events:"උත්සවය අනුව",noEvent:"නමක් නැත",clients:"සේවාදායකයින්",paidMe:"මට ගෙවූ මුළු මුදල",paid:"ගෙවා ඇත",back:"ආපසු",history:"ඉතිහාසය",sure:"මෙය මකන්නද?",ask:"මුදල ඇතුළත් කරන්න",bad:"නිවැරදි මුදලක් ඇතුළත් කරන්න",backup:"උපස්ථයක් සුරකින්න",restore:"උපස්ථය නැවත ගන්න",restoreAsk:"දැනට ඇති සියලු දත්ත මෙම උපස්ථයෙන් ප්‍රතිස්ථාපනය කරන්නද?",badFile:"මෙය වලංගු උපස්ථ ගොනුවක් නොවේ",saveFail:"සුරැකීමට නොහැකි විය.",sepNote:"ඉතුරුම් වෙනම සටහන් වේ. ඒවා ශේෂය වෙනස් නොකරයි.",cats:["ආහාර","ප්‍රවාහන","බිල්පත්","නිවස","සෞඛ්‍යය","අධ්‍යාපනය","සාප්පු","වෙනත්","වැටුප","ව්‍යාපාර","තෑගි","ලැබිය යුතු (සේවාදායක)","සේවක ගෙවීම"]}};
-const KEY="mymoney1",blank=()=>({lang:"en",tx:[],budget:0,goals:[],loans:[],dues:[],people:[],plan:[],staff:[],work:[]});
+en:{title:"My Money",home:"Home",budget:"Budget",reports:"Reports",goals:"Savings",loans:"Loans",due:"Due",balance:"Balance",income:"Income",expense:"Expense",month:"Month",add:"Add",amount:"Amount",note:"Note",date:"Date",category:"Category",recent:"Records this month",none:"Nothing here yet",setb:"Set monthly budget",spent:"Spent",over:"Over budget",byCat:"Spending by category",six:"Last 6 months",goal:"Goal name",target:"Target amount",addGoal:"Add savings goal",put:"Add money",take:"Take out",person:"Person or bank",borrowed:"I borrowed",lent:"I lent",addLoan:"Add loan",pay:"Record payment",left:"Left",from:"From whom / what",addDue:"Add due income",got:"Received",overdue:"Overdue",pending:"Waiting to receive",del:"Delete",hideBal:"Hide balance",showBal:"Show balance",recvReport:"Received payments",recvTotal:"Total received",recvCount:"Payments",recvList:"Received list",login:"Sign in",password:"Password",wrongPw:"Wrong password",tooMany:"Too many tries. Wait 15 minutes.",serverErr:"The server is not set up yet. Check the Vercel settings.",signout:"Sign out",syncOk:"Synced",syncing:"Saving",syncOff:"Offline",syncWait:"Waiting",conflictAsk:"The cloud data is different from the data on this device.\n\nOK = use the cloud data (changes on this device are lost)\nCancel = replace the cloud data with this device's data",chartBar:"Income, expense and due",chartOverview:"Overview",staff:"Staff",addStaff:"New employee profile",sname:"Employee name",paidOut:"Total paid",toPay:"Waiting to pay",work:"Work / event name",payNow:"Paid now",payLater:"Pay later (owed)",payBtn:"Pay",payAll:"Pay all waiting",paidOn:"Paid",staffMonth:"Paid this month",addWork:"Add work / payment",staffNeed:"Enter the employee name",addWorkNeed:"Create an employee first",daily:"Daily",monthly:"Monthly",yearly:"Yearly",net:"Net (income - expense)",dueAmt:"Due (waiting)",allYears:"All years",periodTotal:"Total",item:"Item name",addItem:"Add item",dayTotal:"Day subtotal",monthTotal:"Total",today:"Today",runTotal:"Subtotal so far",showAll:"Show all",showLess:"Show less",duePanel:"Due payments",recvMonth:"Received this month",viewAll:"View all",moreDue:"more waiting",pickClient:"Select client",reason:"Reason or event name",noClients:"Create a client profile first (Due tab)",undo:"Undo",undoAsk:"Move this back to waiting? The income record on Home will be removed.",editClient:"Edit name and colour",nameUsed:"Another client already has this name.",colour:"Client colour",changeColour:"Change colour",usedColour:"Another client already has this colour. Pick a different one.",addClient:"New client profile",cname:"Client name",saveBtn:"Save",needName:"Enter the client name",event:"Event name",events:"By event",noEvent:"No event name",clients:"Clients",paidMe:"Total paid to me",paid:"Paid",back:"Back",history:"History",sure:"Delete this?",ask:"Enter amount",bad:"Enter a valid amount",backup:"Save backup",restore:"Restore backup",restoreAsk:"Replace all current data with this backup?",badFile:"This is not a valid backup file",saveFail:"Could not save. Storage may be full or blocked.",sepNote:"Savings are tracked separately and do not change your balance.",bDaily:"Daily",evItems:"Event items",bTrip:"Trip plan",bEvent:"Event budget",trips:"Trips",newTrip:"New trip",tripName:"Trip name",startDate:"Start date",daysN:"Number of days",createTrip:"Create trip",tDay:"Day",tDays:"days",tOpen:"Open",members:"Members",addMember:"Add member",mName:"Person name",joinDay:"Joins on",leaveDay:"Leaves after",addTExp:"Add trip expense",boughtDay:"Bought on",splitMode:"Who pays?",splitAll:"All members (shared, split by days attended)",splitSome:"Selected persons only",pickWho:"Select who pays",coverFrom:"Covers from",coverTo:"Covers until",tripTotal:"Trip total",perPerson:"Each person pays",shared:"Shared",own:"Own items",costByItem:"Cost by item",shareChart:"Who pays how much",personChart:"Cost per person",noMembers:"Add members first",badRange:"Check the days: the first day cannot be after the last day.",pickOne:"Select at least one person",tNeedName:"Enter a name",badDays2:"Days must be between 1 and 60",sharedShort:"Shared",expList:"Trip expenses",delTrip:"Delete trip",evName:"Event name",evBudget:"Budget limit",evDate:"Event date",createEvent:"Create event",evList:"Events",planned:"Planned total",remainingB:"Remaining",overBy:"Over budget by",evPaid:"Paid so far",evUnpaid:"Still to pay",addEvItem:"Add event item",delEvent:"Delete event",tPeople:"people",cats:["Food","Transport","Bills","Home","Health","Education","Shopping","Other","Salary","Business","Gift","Due (client payment)","Staff payment"]},
+si:{title:"මගේ මුදල්",home:"මුල් පිටුව",budget:"අයවැය",reports:"වාර්තා",goals:"ඉතුරුම්",loans:"ණය",due:"ලැබීමට",balance:"ශේෂය",income:"ආදායම",expense:"වියදම",month:"මාසය",add:"එකතු කරන්න",amount:"මුදල",note:"සටහන",date:"දිනය",category:"වර්ගය",recent:"මේ මාසයේ ගනුදෙනු",none:"තවම කිසිවක් නැත",setb:"මාසික අයවැය සකසන්න",spent:"වියදම් කළා",over:"අයවැය ඉක්මවා ඇත",byCat:"වර්ග අනුව වියදම්",six:"පසුගිය මාස 6",goal:"ඉලක්කයේ නම",target:"ඉලක්ක මුදල",addGoal:"ඉතුරුම් ඉලක්කයක් එක් කරන්න",put:"මුදල් දමන්න",take:"මුදල් ගන්න",person:"පුද්ගලයා හෝ බැංකුව",borrowed:"මම ණයට ගත්තා",lent:"මම ණයට දුන්නා",addLoan:"ණයක් එක් කරන්න",pay:"ගෙවීමක් සටහන් කරන්න",left:"ඉතිරි",from:"කාගෙන් / කුමකින්",addDue:"ලැබිය යුතු මුදලක් එක් කරන්න",got:"ලැබුණා",overdue:"දිනය පසු වී ඇත",pending:"ලැබීමට ඇති මුදල",del:"මකන්න",hideBal:"ශේෂය සඟවන්න",showBal:"ශේෂය පෙන්වන්න",recvReport:"ලැබුණු ගෙවීම්",recvTotal:"ලැබුණු මුළු මුදල",recvCount:"ගෙවීම් ගණන",recvList:"ලැබුණු ගෙවීම් ලැයිස්තුව",login:"පිවිසෙන්න",password:"මුරපදය",wrongPw:"මුරපදය වැරදියි",tooMany:"උත්සාහ කිරීම් වැඩියි. මිනිත්තු 15ක් රැඳී සිටින්න.",serverErr:"සේවාදායකය තවම සකසා නැත. Vercel සැකසුම් පරීක්ෂා කරන්න.",signout:"ඉවත් වන්න",syncOk:"සමමුහුර්තයි",syncing:"සුරකිමින්",syncOff:"නොබැඳි",syncWait:"රැඳී සිටී",conflictAsk:"ක්ලවුඩ් දත්ත මෙම උපාංගයේ දත්ත වලට වඩා වෙනස්.\n\nOK = ක්ලවුඩ් දත්ත භාවිත කරන්න (මෙම උපාංගයේ වෙනස්කම් නැති වේ)\nCancel = ක්ලවුඩ් දත්ත මෙම උපාංගයේ දත්තවලින් ප්‍රතිස්ථාපනය කරන්න",chartBar:"ආදායම, වියදම සහ ලැබීමට ඇති",chartOverview:"සාරාංශය",staff:"සේවකයින්",addStaff:"නව සේවක ගිණුමක්",sname:"සේවකයාගේ නම",paidOut:"මුළු ගෙවූ මුදල",toPay:"ගෙවීමට ඇති",work:"වැඩේ / උත්සවයේ නම",payNow:"දැන් ගෙවා ඇත",payLater:"පසුව ගෙවන්න (ණය)",payBtn:"ගෙවන්න",payAll:"ගෙවීමට ඇති සියල්ල ගෙවන්න",paidOn:"ගෙවූ දිනය",staffMonth:"මේ මාසයේ ගෙවූ",addWork:"වැඩක් / ගෙවීමක් එක් කරන්න",staffNeed:"සේවකයාගේ නම ඇතුළත් කරන්න",addWorkNeed:"මුලින් සේවකයෙකු සාදන්න",daily:"දිනපතා",monthly:"මාසික",yearly:"වාර්ෂික",net:"ශුද්ධ (ආදායම - වියදම)",dueAmt:"ලැබීමට ඇති",allYears:"සියලු වසර",periodTotal:"මුළු එකතුව",item:"අයිතමයේ නම",addItem:"අයිතමයක් එක් කරන්න",dayTotal:"දවසේ උප එකතුව",monthTotal:"මුළු එකතුව",today:"අද",runTotal:"මෙතෙක් උප එකතුව",showAll:"සියල්ල පෙන්වන්න",showLess:"අඩුවෙන් පෙන්වන්න",duePanel:"ලැබිය යුතු ගෙවීම්",recvMonth:"මේ මාසයේ ලැබුණු",viewAll:"සියල්ල බලන්න",moreDue:"තවත් ලැබීමට ඇත",pickClient:"සේවාදායකයා තෝරන්න",reason:"හේතුව හෝ උත්සවයේ නම",noClients:"මුලින් සේවාදායක ගිණුමක් සාදන්න (ලැබීමට පිටුව)",undo:"ආපසු",undoAsk:"මෙය නැවත ලැබීමට ඇති ලැයිස්තුවට දමන්නද? මුල් පිටුවේ ආදායම් සටහන ඉවත් වේ.",editClient:"නම සහ වර්ණය වෙනස් කරන්න",nameUsed:"මෙම නම වෙනත් සේවාදායකයෙකුට ඇත.",colour:"සේවාදායකයාගේ වර්ණය",changeColour:"වර්ණය වෙනස් කරන්න",usedColour:"මෙම වර්ණය වෙනත් සේවාදායකයෙකුට ඇත. වෙනත් වර්ණයක් තෝරන්න.",addClient:"නව සේවාදායක ගිණුමක්",cname:"සේවාදායකයාගේ නම",saveBtn:"සුරකින්න",needName:"සේවාදායකයාගේ නම ඇතුළත් කරන්න",event:"උත්සවයේ / වැඩසටහනේ නම",events:"උත්සවය අනුව",noEvent:"නමක් නැත",clients:"සේවාදායකයින්",paidMe:"මට ගෙවූ මුළු මුදල",paid:"ගෙවා ඇත",back:"ආපසු",history:"ඉතිහාසය",sure:"මෙය මකන්නද?",ask:"මුදල ඇතුළත් කරන්න",bad:"නිවැරදි මුදලක් ඇතුළත් කරන්න",backup:"උපස්ථයක් සුරකින්න",restore:"උපස්ථය නැවත ගන්න",restoreAsk:"දැනට ඇති සියලු දත්ත මෙම උපස්ථයෙන් ප්‍රතිස්ථාපනය කරන්නද?",badFile:"මෙය වලංගු උපස්ථ ගොනුවක් නොවේ",saveFail:"සුරැකීමට නොහැකි විය.",sepNote:"ඉතුරුම් වෙනම සටහන් වේ. ඒවා ශේෂය වෙනස් නොකරයි.",bDaily:"දෛනික",evItems:"උත්සව අයිතම",bTrip:"චාරිකා සැලැස්ම",bEvent:"උත්සව අයවැය",trips:"චාරිකා",newTrip:"නව චාරිකාවක්",tripName:"චාරිකාවේ නම",startDate:"ආරම්භ දිනය",daysN:"දින ගණන",createTrip:"චාරිකාව සාදන්න",tDay:"දිනය",tDays:"දින",tOpen:"විවෘත කරන්න",members:"සාමාජිකයින්",addMember:"සාමාජිකයෙකු එක් කරන්න",mName:"පුද්ගලයාගේ නම",joinDay:"එක්වන දිනය",leaveDay:"අවසන් දිනය",addTExp:"චාරිකා වියදමක් එක් කරන්න",boughtDay:"මිල දී ගත් දිනය",splitMode:"ගෙවන්නේ කවුද?",splitAll:"සියලු සාමාජිකයින් (සහභාගී වූ දින අනුව බෙදේ)",splitSome:"තෝරාගත් අය පමණි",pickWho:"ගෙවන අය තෝරන්න",coverFrom:"ආවරණය වන ආරම්භය",coverTo:"ආවරණය වන අවසානය",tripTotal:"චාරිකාවේ මුළු වියදම",perPerson:"එක් එක් අය ගෙවිය යුතු මුදල",shared:"හවුල් වියදම්",own:"තමන්ගේ වියදම්",costByItem:"අයිතම අනුව වියදම",shareChart:"කවුරු කොපමණ ගෙවයිද",personChart:"එක් අයෙකුට ගෙවීම",noMembers:"මුලින් සාමාජිකයින් එක් කරන්න",badRange:"දින පරීක්ෂා කරන්න: පළමු දිනය අවසාන දිනයට පසු විය නොහැක.",pickOne:"අවම වශයෙන් එක් අයෙකු තෝරන්න",tNeedName:"නම ඇතුළත් කරන්න",badDays2:"දින ගණන 1 සිට 60 අතර විය යුතුයි",sharedShort:"හවුල්",expList:"චාරිකා වියදම්",delTrip:"චාරිකාව මකන්න",evName:"උත්සවයේ නම",evBudget:"අයවැය සීමාව",evDate:"උත්සව දිනය",createEvent:"උත්සවය සාදන්න",evList:"උත්සව",planned:"සැලසුම් කළ මුළු මුදල",remainingB:"ඉතිරි",overBy:"අයවැය ඉක්මවූ ප්‍රමාණය",evPaid:"ගෙවා ඇත",evUnpaid:"ගෙවීමට ඇත",addEvItem:"උත්සව අයිතමයක් එක් කරන්න",delEvent:"උත්සවය මකන්න",tPeople:"දෙනෙක්",cats:["ආහාර","ප්‍රවාහන","බිල්පත්","නිවස","සෞඛ්‍යය","අධ්‍යාපනය","සාප්පු","වෙනත්","වැටුප","ව්‍යාපාර","තෑගි","ලැබිය යුතු (සේවාදායක)","සේවක ගෙවීම"]}};
+const KEY="mymoney1",blank=()=>({lang:"en",tx:[],budget:0,goals:[],loans:[],dues:[],people:[],plan:[],staff:[],work:[],trips:[],events:[]});
 let S=blank();try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 const pad=n=>String(n).padStart(2,"0"),ym=d=>d.getFullYear()+"-"+pad(d.getMonth()+1),today=()=>ym(new Date())+"-"+pad(new Date().getDate());
-let tab="home",month=ym(new Date()),type="expense",client=null,newClient=false,newDue=false,dueOpen=false,rp="day",staffSel=null,hideBal=false;try{hideBal=localStorage.getItem("mm-hide")==="1"}catch(e){}
+let tab="home",month=ym(new Date()),type="expense",client=null,newClient=false,newDue=false,dueOpen=false,rp="day",staffSel=null,hideBal=false,bt="daily",tripSel=null,eventSel=null;try{hideBal=localStorage.getItem("mm-hide")==="1"}catch(e){}
 const ck=n=>String(n).trim().replace(/\s+/g," ").toLowerCase();
 const PAL=["#e6194b","#2f80ed","#1f9d55","#e67e22","#9b51e0","#0097a7","#d63384","#a0722a","#6c7a1f","#5c6bc0"];
 const person=k=>S.people.find(p=>ck(p.name)===k);
@@ -196,7 +205,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert(t
 let SY={rev:0,dirty:false};try{SY=Object.assign(SY,JSON.parse(localStorage.getItem("mymoney-sync")||"{}"))}catch(e){}
 const saveSY=()=>{try{localStorage.setItem("mymoney-sync",JSON.stringify(SY))}catch(e){}};
 let syncState="wait",pushTimer=0,busy=false,ver=0;
-const hasData=()=>["tx","dues","goals","plan","staff","work","people"].some(k=>(S[k]||[]).length);
+const hasData=()=>["tx","dues","goals","plan","staff","work","people","trips","events"].some(k=>(S[k]||[]).length);
 const api=async(m,p,b)=>{const r=await fetch(p,{method:m,headers:b?{"content-type":"application/json"}:{},body:b?JSON.stringify(b):undefined,credentials:"same-origin"});let j={};try{j=await r.json()}catch(e){}return{s:r.status,j}};
 function paintSync(){const e=$("sync");if(!e)return;e.textContent=({ok:"☁✓",saving:"☁…",off:"☁✕",wait:"☁"}[syncState])+" "+t({ok:"syncOk",saving:"syncing",off:"syncOff",wait:"syncWait"}[syncState])}
 function showLogin(msg){const l=$("login");l.style.display="flex";$("loginTitle").textContent=t("login");$("pw").placeholder=t("password");$("pw").setAttribute("aria-label",t("password"));$("loginBtn").textContent=t("login");$("loginErr").textContent=msg||"";setTimeout(()=>$("pw").focus(),50)}
@@ -262,8 +271,9 @@ home(){
  +card("",`<div class="grid" style="margin-top:0">${btn("backup","",t("backup"))}${btn("restore","",t("restore"))}</div><input type="file" id="file" accept=".json,application/json" hidden><p style="margin:12px 0 0">${btn("signout","",t("signout"))}</p>`);
 },
 budget(){
+ if(bt!=="daily")return budgetSeg()+(bt==="trip"?tripView():eventView());
  const items=S.plan.filter(x=>x.date.startsWith(month)),days=[...new Set(items.map(x=>x.date))].sort().reverse();
- return card(t("budget"),monthPick()+`<div class="mu">${t("monthTotal")}</div><div class="big">${rs(sum(items))}</div>`)
+ return budgetSeg()+card(t("budget"),monthPick()+`<div class="mu">${t("monthTotal")}</div><div class="big">${rs(sum(items))}</div>`)
  +card(t("addItem"),`<form data-f="plan">${inp("name",t("item"))}${inp("amount",t("amount"),"number")}${inp("date",t("date"),"date",today())}<button class="main">${t("add")}</button></form>`)
  +(days.map(dy=>{const a=items.filter(x=>x.date===dy);let run=0;
   return card(esc(dy)+(dy===today()?" · "+t("today"):""),a.map(x=>{run=Math.round((run+x.amount)*100)/100;return`<div class="row"><div>${esc(x.name)}<small>${t("runTotal")}: ${rs(run)}</small></div><div class="acts"><b>${rs(x.amount)}</b>${btn("dplan",x.id,"✕")}</div></div>`}).join("")+`<div class="row"><b>${t("dayTotal")}</b><b class="in">${rs(sum(a))}</b></div>`)}).join("")||card("",none()));
@@ -381,6 +391,14 @@ document.addEventListener("submit",e=>{
   S.dues.filter(x=>ck(x.name)===client).forEach(x=>{x.name=n;const r=S.tx.find(y=>y.id===x.tx);if(r)r.note=x.event?n+" - "+x.event:n});
   client=k;save();return render();
  }
+
+ if(f==="trip"){const n=(d.name||"").trim(),days=Math.round(+d.days);if(!n)return alert(t("tNeedName"));if(!(days>=1&&days<=60))return alert(t("badDays2"));S.trips.push({id,name:n,start:date,days,members:[],items:[]});tripSel=id;save();scrollTo(0,0);return render()}
+ if(f==="member"){const tr=curTrip(),n=(d.name||"").trim(),from=+d.from,to=+d.to;if(!tr)return;if(!n)return alert(t("tNeedName"));if(from>to)return alert(t("badRange"));tr.members.push({id,name:n,from,to});save();return render()}
+ if(f==="texp"){const tr=curTrip(),n=(d.name||"").trim(),who=new FormData(e.target).getAll("who"),cf=+d.cf,ct=+d.ct;if(!tr)return;if(!n)return alert(t("tNeedName"));if(!a)return alert(t("bad"));
+  if(d.smode==="some"){if(!who.length)return alert(t("pickOne"))}else if(cf>ct)return alert(t("badRange"));
+  tr.items.push({id,name:n,amount:a,day:+d.day,mode:d.smode==="some"?"some":"all",who:d.smode==="some"?who:[],from:d.smode==="some"?1:cf,to:d.smode==="some"?tr.days:ct});save();return render()}
+ if(f==="event"){const n=(d.name||"").trim();if(!n)return alert(t("tNeedName"));if(!a)return alert(t("bad"));S.events.push({id,name:n,date,budget:a,items:[]});eventSel=id;save();scrollTo(0,0);return render()}
+ if(f==="eitem"){const ev=curEvent(),n=(d.name||"").trim();if(!ev)return;if(!n)return alert(t("tNeedName"));if(!a)return alert(t("bad"));ev.items.push({id,name:n,amount:a,paid:d.status==="paid"});save();return render()}
  if(!a)return alert(t("bad"));
  if(f==="tx"&&+d.cat===11&&type==="income"){
   const c=clients().find(x=>x.key===d.client);if(!c)return alert(t("noClients"));
@@ -396,6 +414,85 @@ document.addEventListener("submit",e=>{
  if(f==="due"){S.dues.push({id,name,event:(d.event||"").trim(),amount:a,date});newDue=false}
  save();render();
 });
+
+
+/* ---- budget: trip plan + event budget ---- */
+const budgetSeg=()=>`<div style="display:flex;gap:6px;margin-bottom:10px">${[["daily","bDaily"],["trip","bTrip"],["event","bEvent"]].map(([k,l])=>`<button type="button" data-a="bt" data-id="${k}" class="${k===bt?"main":""}" style="flex:1;width:auto;padding-left:6px;padding-right:6px">${t(l)}</button>`).join("")}</div>`;
+const addDays=(s,n)=>{const[y,m,d]=s.split("-").map(Number),x=new Date(y,m-1,d+n);return x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate())};
+const dayLab=(tr,n)=>t("tDay")+" "+n+" · "+addDays(tr.start,n-1);
+const dayOpts=(tr,sel)=>Array.from({length:tr.days},(_,i)=>`<option value="${i+1}" ${i+1===sel?"selected":""}>${esc(dayLab(tr,i+1))}</option>`).join("");
+const curTrip=()=>S.trips.find(x=>x.id===tripSel),curEvent=()=>S.events.find(x=>x.id===eventSel);
+const cents=n=>Math.round(n*100);
+const splitC=(c,w)=>{if(!w.reduce((a,b)=>a+b,0))w=w.map(()=>1);const T=w.reduce((a,b)=>a+b,0),out=w.map(x=>Math.floor(c*x/T));let r=c-out.reduce((a,b)=>a+b,0);for(let i=0;r>0;i=(i+1)%out.length,r--)out[i]++;return out};
+const tripCalc=tr=>{
+ const M=tr.members,per=Object.fromEntries(M.map(m=>[m.id,{shared:0,own:0,rows:[]}]));let total=0;
+ tr.items.forEach(it=>{
+  const c=cents(it.amount);total+=c;if(!M.length)return;
+  let ids,w,key="shared";
+  const who=(it.who||[]).filter(id=>per[id]);
+  if(it.mode==="some"&&who.length){ids=who;w=ids.map(()=>1);key="own"}
+  else{ids=M.map(m=>m.id);w=M.map(m=>Math.max(0,Math.min(m.to,it.to)-Math.max(m.from,it.from)+1))}
+  const sh=splitC(c,w);
+  ids.forEach((id,i)=>{per[id][key]+=sh[i];if(sh[i])per[id].rows.push({n:it.name,v:sh[i]})});
+ });
+ return{total,per};
+};
+const donutC=items=>{const tt=items.reduce((a,x)=>a+x.v,0);if(!tt)return none();let off=25;
+ const arcs=items.filter(x=>x.v>0).map(x=>{const p=x.v/tt*100,el=`<circle cx="21" cy="21" r="15.9155" fill="none" stroke-width="7" stroke-dasharray="${p.toFixed(3)} ${(100-p).toFixed(3)}" stroke-dashoffset="${off.toFixed(3)}" style="stroke:${x.c}"><title>${esc(x.l)}: ${rs(x.v)}</title></circle>`;off-=p;return el}).join("");
+ return`<svg viewBox="0 0 42 42" style="width:190px;max-width:70%;display:block;margin:0 auto" role="img"><circle cx="21" cy="21" r="15.9155" fill="none" stroke-width="7" style="stroke:var(--ln)"/>${arcs}</svg>`+items.filter(x=>x.v>0).map(x=>`<div class="row"><div><span class="dot" style="background:${x.c}"></span>${esc(x.l)}</div><div><b>${rs(x.v)}</b> <span class="mu">${Math.round(x.v/tt*100)}%</span></div></div>`).join("");
+};
+const vbars=(data,legend)=>{
+ if(!data.length)return none();
+ const tot=d=>d.p.reduce((a,x)=>a+x[0],0),mx=Math.max(1,...data.map(tot)),slot=352/data.length,bw=Math.min(36,slot-8);
+ const k=v=>v>=1000?(v/1000).toFixed(v>=10000?0:1)+"k":String(Math.round(v));
+ const g=data.map((d,j)=>{const x=4+j*slot+(slot-bw)/2,cx=4+j*slot+slot/2;let y=140;
+  const r=d.p.map(([v,c])=>{const h=v/mx*112;y-=h;return h>0?`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="3" style="fill:${c}"><title>${esc(d.l)}: ${rs(v)}</title></rect>`:""}).join("");
+  return r+`<text x="${cx.toFixed(1)}" y="${(y-5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" style="fill:var(--tx)">${k(tot(d))}</text><text x="${cx.toFixed(1)}" y="156" text-anchor="middle" font-size="10" style="fill:var(--mu)">${esc([...d.l].slice(0,9).join(""))}</text>`}).join("");
+ return`<svg viewBox="0 0 360 165" width="100%" role="img"><line x1="2" y1="140.5" x2="358" y2="140.5" style="stroke:var(--ln)"/>${g}</svg>`+(legend?`<div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px">${legend.map(([l,c])=>`<span><span class="dot" style="background:${c};border-radius:3px"></span>${l}</span>`).join("")}</div>`:"");
+};
+const statBox=(l,v,c)=>`<span style="display:block;background:var(--tile);border-radius:12px;padding:8px 10px;font-size:12px">${l}<b class="${c||""}" style="display:block;font-size:15px">${rs(v)}</b></span>`;
+
+function tripView(){
+ const tr=curTrip();
+ if(!tr){
+  return card(t("trips"),S.trips.map(x=>{const c=tripCalc(x);return`<div class="row"><div><b>${esc(x.name)}</b><small>${esc(x.start)} · ${x.days} ${t("tDays")} · ${x.members.length} ${t("tPeople")}</small></div><div class="acts"><b>${rs(c.total/100)}</b>${btn("tripopen",x.id,t("tOpen"))}</div></div>`}).join("")||none())
+   +card(t("newTrip"),`<form data-f="trip">${inp("name",t("tripName"))}<label>${t("startDate")}${inp("date",t("startDate"),"date",today())}</label><label>${t("daysN")}<input name="days" type="number" min="1" max="60" step="1" inputmode="numeric" value="3" required></label><button class="main">${t("createTrip")}</button></form>`);
+ }
+ const{total,per}=tripCalc(tr),M=tr.members,col=i=>PAL[i%PAL.length],pt=m=>per[m.id].shared+per[m.id].own;
+ const end=addDays(tr.start,tr.days-1);
+ const people=M.length?card(t("perPerson"),M.map((m,i)=>{const p=per[m.id];return`<div style="padding:8px 0;border-top:${i?"1px solid var(--ln)":"0"}"><div class="row" style="border:0;padding:0"><div><span class="dot" style="background:${col(i)}"></span><b style="color:${col(i)};font-size:18px">${esc(m.name)}</b><small>${t("tDay")} ${m.from}–${m.to} · ${m.to-m.from+1} ${t("tDays")}</small></div><b class="out" style="font-size:18px">${rs(pt(m)/100)}</b></div>`
+   +`<div class="mini"><span>${t("shared")}</span><span>${rs(p.shared/100)}</span></div><div class="mini"><span>${t("own")}</span><span>${rs(p.own/100)}</span></div>`
+   +p.rows.map(r=>`<div class="mini"><span>· ${esc(r.n)}</span><span>${rs(r.v/100)}</span></div>`).join("")+`</div>`}).join("")):card("",`<p class="mu">${t("noMembers")}</p>`);
+ const charts=M.length&&total?card(t("shareChart"),donutC(M.map((m,i)=>({l:m.name,v:pt(m)/100,c:col(i)}))))
+  +card(t("personChart"),vbars(M.map(m=>({l:m.name,p:[[per[m.id].shared/100,"var(--ac)"],[per[m.id].own/100,"#e0a000"]]})),[[t("shared"),"var(--ac)"],[t("own"),"#e0a000"]]))
+  +card(t("costByItem"),donutC([...tr.items].sort((a,b)=>b.amount-a.amount).map((x,i)=>({l:x.name,v:x.amount,c:col(i)})))):"";
+ const memCard=card(t("members"),M.map((m,i)=>`<div class="row"><div><span class="dot" style="background:${col(i)}"></span><b>${esc(m.name)}</b><small>${esc(dayLab(tr,m.from))} → ${esc(dayLab(tr,m.to))}</small></div><div class="acts">${btn("dmember",m.id,"✕")}</div></div>`).join("")||none())
+  +card(t("addMember"),`<form data-f="member">${inp("name",t("mName"))}<label>${t("joinDay")}<select name="from">${dayOpts(tr,1)}</select></label><label>${t("leaveDay")}<select name="to">${dayOpts(tr,tr.days)}</select></label><button class="main">${t("add")}</button></form>`);
+ const expForm=card(t("addTExp"),`<form data-f="texp">${inp("name",t("item"))}${inp("amount",t("amount"),"number")}<label>${t("boughtDay")}<select name="day">${dayOpts(tr,1)}</select></label><label>${t("splitMode")}<select name="smode"><option value="all">${t("splitAll")}</option><option value="some">${t("splitSome")}</option></select></label>
+  <div id="sAll"><label>${t("coverFrom")}<select name="cf">${dayOpts(tr,1)}</select></label><label>${t("coverTo")}<select name="ct">${dayOpts(tr,tr.days)}</select></label></div>
+  <div id="sSome" hidden><div class="mu">${t("pickWho")}</div><div class="chips">${M.map(m=>`<label class="chk"><input type="checkbox" name="who" value="${m.id}"><span>${esc(m.name)}</span></label>`).join("")}</div></div>
+  <button class="main">${t("add")}</button></form>`);
+ const expList=card(t("expList"),[...tr.items].sort((a,b)=>a.day-b.day).map(x=>{const names=(x.who||[]).map(id=>M.find(m=>m.id===id)?.name).filter(Boolean);
+  return`<div class="row"><div>${esc(x.name)}<small>${esc(dayLab(tr,x.day))}</small><small>${x.mode==="some"&&names.length?esc(names.join(", ")):t("sharedShort")+" · "+t("tDay")+" "+x.from+"–"+x.to}</small></div><div class="acts"><b>${rs(x.amount)}</b>${btn("dtexp",x.id,"✕")}</div></div>`}).join("")||none());
+ return `<p>${btn("tripback","","← "+t("back"))}</p>`
+  +card(esc(tr.name),`<div class="mu">${esc(tr.start)} → ${esc(end)} · ${tr.days} ${t("tDays")} · ${M.length} ${t("tPeople")}</div><div class="mu" style="margin-top:8px">${t("tripTotal")}</div><div class="big">${rs(total/100)}</div>`)
+  +people+charts+memCard+(M.length?expForm:"")+expList+`<p>${btn("dtrip",tr.id,t("delTrip"))}</p>`;
+}
+
+function eventView(){
+ const ev=curEvent();
+ if(!ev){
+  return card(t("evList"),S.events.map(x=>{const p=sum(x.items);return`<div class="row"><div><b>${esc(x.name)}</b><small>${esc(x.date)} · ${t("evBudget")}: ${rs(x.budget)}</small></div><div class="acts"><b class="${p>x.budget&&x.budget?"out":""}">${rs(p)}</b>${btn("eopen",x.id,t("tOpen"))}</div></div>`}).join("")||none())
+   +card(t("bEvent"),`<form data-f="event">${inp("name",t("evName"))}${inp("amount",t("evBudget"),"number")}<label>${t("evDate")}${inp("date",t("evDate"),"date",today())}</label><button class="main">${t("createEvent")}</button></form>`);
+ }
+ const planned=sum(ev.items),paid=sum(ev.items.filter(x=>x.paid)),left=Math.round((ev.budget-planned)*100)/100,mx=Math.max(1,...ev.items.map(x=>x.amount));
+ return `<p>${btn("eback","","← "+t("back"))}</p>`
+  +card(esc(ev.name),`<div class="mu">${esc(ev.date)} · ${t("evBudget")}</div><div class="big">${rs(ev.budget)}</div>${bar(planned,ev.budget,planned>ev.budget)}<div class="grid" style="grid-template-columns:1fr 1fr;margin-top:10px">${statBox(t("planned"),planned,"")}${statBox(left<0?t("overBy"):t("remainingB"),Math.abs(left),left<0?"out":"in")}${statBox(t("evPaid"),paid,"in")}${statBox(t("evUnpaid"),Math.round((planned-paid)*100)/100,"")}</div>`)
+  +card(t("addEvItem"),`<form data-f="eitem">${inp("name",t("item"))}${inp("amount",t("amount"),"number")}<select name="status"><option value="later">${t("evUnpaid")}</option><option value="paid">${t("evPaid")}</option></select><button class="main">${t("add")}</button></form>`)
+  +card(t("evItems"),ev.items.map(x=>`<div class="row"><div>${esc(x.name)}<small class="${x.paid?"in":""}">${x.paid?"✓ "+t("evPaid"):t("evUnpaid")}</small>${bar(x.amount,mx)}</div><div class="acts"><b>${rs(x.amount)}</b>${btn("etog",x.id,x.paid?"↩":"✓")}${btn("ditem",x.id,"✕")}</div></div>`).join("")||none())
+  +(planned?card(t("costByItem"),donutC([...ev.items].sort((a,b)=>b.amount-a.amount).map((x,i)=>({l:x.name,v:x.amount,c:PAL[i%PAL.length]})))):"")
+  +`<p>${btn("devent",ev.id,t("delEvent"))}</p>`;
+}
 
 /* custom month picker */
 let mpYear=0;
@@ -427,6 +524,7 @@ window.addEventListener("resize",mpClose);
 document.addEventListener("change",e=>{
  if(e.target.id==="cat")$("dueBox").hidden=!(e.target.value==="11"&&type==="income");
  if(e.target.id==="type"){type=e.target.value;render()}
+ if(e.target.name==="smode"){const some=e.target.value==="some";$("sAll").hidden=some;$("sSome").hidden=!some}
  if(e.target.id==="file"&&e.target.files[0])e.target.files[0].text().then(s=>{
   try{const d=JSON.parse(s);if(!["tx","goals","loans","dues"].every(k=>Array.isArray(d[k])))throw 0;
    if(confirm(t("restoreAsk"))){S=Object.assign(blank(),d);save();render()}}catch(x){alert(t("badFile"))}
@@ -436,7 +534,7 @@ document.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
  if(b.id==="theme"){S.theme=isDark()?"light":"dark";save();return paintTheme()}
  if(b.id==="lang"){S.lang=S.lang==="en"?"si":"en";save();return render()}
- if(b.dataset.tab){tab=b.dataset.tab;client=null;newClient=false;newDue=false;staffSel=null;scrollTo(0,0);return render()}
+ if(b.dataset.tab){tab=b.dataset.tab;client=null;newClient=false;newDue=false;staffSel=null;tripSel=null;eventSel=null;scrollTo(0,0);return render()}
  const{a,id}=b.dataset;if(!a)return;
  if(a==="backup"){
   const file=new File([JSON.stringify(S)],"money-backup-"+today()+".json",{type:"application/json"});
@@ -451,6 +549,22 @@ document.addEventListener("click",e=>{
  if(a==="sundo"){if(!confirm(t("undoAsk")))return;const w=S.work.find(x=>x.id===id);S.tx=S.tx.filter(x=>x.id!==w.tx);if(w.direct)S.work=S.work.filter(x=>x!==w);else{w.paid=false;delete w.tx;delete w.paidDate}save();return render()}
  if(a==="dwork"){if(!confirm(t("sure")))return;S.work=S.work.filter(x=>x.id!==id);save();return render()}
  if(a==="dstaff"){if(!confirm(t("sure")))return;S.staff=S.staff.filter(x=>x.id!==id);staffSel=null;save();return render()}
+
+ if(a==="bt"){bt=id;tripSel=null;eventSel=null;return render()}
+ if(a==="tripopen"){tripSel=id;scrollTo(0,0);return render()}
+ if(a==="tripback"){tripSel=null;return render()}
+ if(a==="eopen"){eventSel=id;scrollTo(0,0);return render()}
+ if(a==="eback"){eventSel=null;return render()}
+ if(["dtrip","dmember","dtexp","devent","ditem"].includes(a)){
+  if(!confirm(t("sure")))return;
+  if(a==="dtrip"){S.trips=S.trips.filter(x=>x.id!==id);tripSel=null}
+  if(a==="dmember"){const tr=curTrip();tr.members=tr.members.filter(x=>x.id!==id)}
+  if(a==="dtexp"){const tr=curTrip();tr.items=tr.items.filter(x=>x.id!==id)}
+  if(a==="devent"){S.events=S.events.filter(x=>x.id!==id);eventSel=null}
+  if(a==="ditem"){const ev=curEvent();ev.items=ev.items.filter(x=>x.id!==id)}
+  save();return render();
+ }
+ if(a==="etog"){const it=curEvent().items.find(x=>x.id===id);it.paid=!it.paid;save();return render()}
  if(a==="rp"){rp=id;return render()}
  if(a==="eye"){hideBal=!hideBal;try{localStorage.setItem("mm-hide",hideBal?"1":"0")}catch(e){}return render()}
  if(a==="qtype"||a==="qadd"){if(a==="qtype"){type=id;render()}const f=$("txform");if(f){f.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>f.querySelector("[name=amount]")?.focus({preventScroll:true}),350)}return}
