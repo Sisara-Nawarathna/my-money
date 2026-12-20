@@ -432,12 +432,12 @@ document.addEventListener("submit",e=>{
  if(f==="trip"){const n=(d.name||"").trim(),days=Math.round(+d.days);if(!n)return alert(t("tNeedName"));if(!(days>=1&&days<=60))return alert(t("badDays2"));S.trips.push({id,name:n,start:date,days,members:[],items:[]});tripNew=false;tripSel=id;save();scrollTo(0,0);return render()}
  if(f==="member"){const tr=curTrip(),n=(d.name||"").trim(),from=+d.from,to=+d.to;if(!tr)return;if(!n)return alert(t("tNeedName"));if(from>to)return alert(t("badRange"));tr.members.push({id,name:n,from,to});memNew=false;save();scrollTo(0,0);return render()}
  if(f==="attend"){const tr=attTrip(),m=tr&&tr.members.find(x=>x.id===attP);if(!m)return;
-  if(attM==="leave"){const to=+d.to;if(to<m.from)return alert(t("badRange"));m.to=to;m.leftAt=d.leftAt||"";attScreen=null;save();scrollTo(0,0);return render()}
+  if(attM==="leave"){const to=+d.to;if(to<m.from)return alert(t("badRange"));m.to=to;m.leftAt="";attScreen=null;save();scrollTo(0,0);return render()}
   const from=+d.from,to=+d.to;if(from>to)return alert(t("badRange"));if(from<m.from||to>m.to)return alert(t("awayOut"));
-  if(from===to&&d.fromT&&d.toT&&d.toT<=d.fromT)return alert(t("badTime"));
-  m.away=(m.away||[]).concat([{from,to,fromT:d.fromT||"",toT:d.toT||""}]).sort((x,y)=>x.from-y.from);attScreen=null;save();scrollTo(0,0);return render()}
- if(f==="away"){const tr=curTrip(),m=tr&&tr.members.find(x=>x.id===awayEdit),from=+d.from,to=+d.to;if(!m)return;if(from>to)return alert(t("badRange"));if(from<m.from||to>m.to)return alert(t("awayOut"));if(from===to&&d.fromT&&d.toT&&d.toT<=d.fromT)return alert(t("badTime"));m.away=(m.away||[]).concat([{from,to,fromT:d.fromT||"",toT:d.toT||""}]).sort((x,y)=>x.from-y.from);save();return render()}
- if(f==="memedit"){const tr=curTrip(),m=tr&&tr.members.find(x=>x.id===memEdit),from=+d.from,to=+d.to;if(!m)return;if(from>to)return alert(t("badRange"));m.from=from;m.to=to;m.leftAt=d.leftAt||"";memEdit=null;save();scrollTo(0,0);return render()}
+  
+  m.away=(m.away||[]).concat([{from,to}]).sort((x,y)=>x.from-y.from);attScreen=null;save();scrollTo(0,0);return render()}
+ if(f==="away"){const tr=curTrip(),m=tr&&tr.members.find(x=>x.id===awayEdit),from=+d.from,to=+d.to;if(!m)return;if(from>to)return alert(t("badRange"));if(from<m.from||to>m.to)return alert(t("awayOut"));m.away=(m.away||[]).concat([{from,to}]).sort((x,y)=>x.from-y.from);save();return render()}
+ if(f==="memedit"){const tr=curTrip(),m=tr&&tr.members.find(x=>x.id===memEdit),from=+d.from,to=+d.to;if(!m)return;if(from>to)return alert(t("badRange"));m.from=from;m.to=to;m.leftAt="";memEdit=null;save();scrollTo(0,0);return render()}
  if(f==="texp"){const tr=S.trips.find(x=>x.id===d.trip)||curTrip(),n=(d.name||"").trim(),who=new FormData(e.target).getAll("who"),cf=+d.cf,ct=+d.ct;if(!tr)return;if(!n)return alert(t("tNeedName"));if(!a)return alert(t("bad"));
   if(d.smode==="some"){if(!who.length)return alert(t("pickOne"))}else if(cf>ct)return alert(t("badRange"));
   tr.items.push({id,name:n,amount:a,day:+d.day,mode:d.smode==="some"?"some":"all",who:d.smode==="some"?who:[],from:d.smode==="some"?1:cf,to:d.smode==="some"?tr.days:ct});save();return render()}
@@ -512,17 +512,17 @@ const attTrip=()=>S.trips.find(x=>x.id===expTrip)||S.trips[0];
 const attendCard=(tr,pick)=>{
  const M=tr.members;if(!M.length)return"";
  if(!M.find(x=>x.id===attP))attP=M[0].id;
- const m=M.find(x=>x.id===attP),left=m.to<tr.days||!!m.leftAt;
+ const m=M.find(x=>x.id===attP),left=m.to<tr.days;
  const td=Math.min(tr.days,Math.max(1,Math.round((new Date(today()+"T00:00")-new Date(tr.start+"T00:00"))/864e5)+1)),dd=Math.min(Math.max(m.from,td),m.to);
  const chip=(name,val,label,on)=>`<label class="chk"><input type="radio" name="${name}" value="${val}" ${on?"checked":""}><span>${label}</span></label>`;
  let body;
  if(attM==="leave"){
-  body=(left?`<p class="mu" style="margin:0 0 10px">${t("leftEarly")}: <b>${esc(dayLab(tr,m.to))}${m.leftAt?", "+fmtT(m.leftAt):""}</b></p>`:"")
-   +`<form data-f="attend"><div class="lab">${t("lastDay")}</div><select name="to">${dayOpts(tr,left?m.to:dd)}</select>${timePick("leftAt",t("leaveTime"),m.leftAt||(left?"":nowT()))}<button class="main">${t("leaveBtn")}</button></form>`
+  body=(left?`<p class="mu" style="margin:0 0 10px">${t("leftEarly")}: <b>${esc(dayLab(tr,m.to))}</b></p>`:"")
+   +`<form data-f="attend"><div class="lab">${t("lastDay")}</div><select name="to">${dayOpts(tr,left?m.to:dd)}</select><button class="main">${t("leaveBtn")}</button></form>`
    +(left?`<p style="margin:10px 0 0">${btn("undoleave",m.id,t("undoLeave"))}</p>`:"");
  }else{
-  body=(m.away||[]).map((r,i)=>`<div class="row"><div>${esc(dayLab(tr,r.from))}${r.fromT?", "+fmtT(r.fromT):""} → ${esc(dayLab(tr,r.to))}${r.toT?", "+fmtT(r.toT):""}</div><div class="acts">${btn("delaway2",String(i),"✕")}</div></div>`).join("")
-   +`<form data-f="attend"><div class="lab">${t("awayFrom")}</div><select name="from">${dayOpts(tr,dd)}</select><div class="lab">${t("awayUntil")}</div><select name="to">${dayOpts(tr,dd)}</select>${timePick("fromT",t("leftAtLbl"),"")}${timePick("toT",t("backAt"),"")}<button class="main">${t("add")}</button></form>`;
+  body=(m.away||[]).map((r,i)=>`<div class="row"><div>${esc(dayLab(tr,r.from))} → ${esc(dayLab(tr,r.to))}</div><div class="acts">${btn("delaway2",String(i),"✕")}</div></div>`).join("")
+   +`<form data-f="attend"><div class="lab">${t("awayFrom")}</div><select name="from">${dayOpts(tr,dd)}</select><div class="lab">${t("awayUntil")}</div><select name="to">${dayOpts(tr,dd)}</select><button class="main">${t("add")}</button></form>`;
  }
  return card((attM==="leave"?ICO.leave+t("leaveBtn"):ICO.away+t("tempLeave"))+" · "+esc(tr.name),`<div class="lab">${t("pickName")}</div><div class="chips">${M.map(x=>chip("attP",x.id,esc(x.name),x.id===m.id)).join("")}</div><p class="mu" style="margin:0 0 10px">${attM==="leave"?t("leftNote"):t("awayNote")}</p>`+body);
 };
@@ -533,18 +533,18 @@ function tripView(){
   if(attScreen&&S.trips.length)return `<p>${btn("attback","","← "+t("back"))}</p>`+attendCard(attTrip());
  return (S.trips.length?expFormCard(attTrip())+(attTrip().members.length?card("",`<div class="pdfb" style="margin:0">${btn("attopen","leave",ICO.leave+t("leaveBtn"))}${btn("attopen","temp",ICO.away+t("tempLeave"))}</div>`):""):"")+card(t("trips"),S.trips.map(x=>{const c=tripCalc(x);return`<div class="row"><div><b>${esc(x.name)}</b><small>${esc(x.start)} · ${x.days} ${t("tDays")} · ${x.members.length} ${t("tPeople")}</small></div><div class="acts"><b>${rs(c.total/100)}</b>${btn("tripopen",x.id,t("tOpen"))}</div></div>`}).join("")||none())+fab("newtrip",t("newTrip"));
  }
- if(awayEdit){const m=tr.members.find(x=>x.id===awayEdit);if(m)return `<p>${btn("awayback","","← "+t("back"))}</p>`+card(esc(m.name)+" · "+t("tempLeave"),`<p class="mu">${t("awayNote")}</p>`+((m.away||[]).map((r,i)=>`<div class="row"><div>${esc(dayLab(tr,r.from))}${r.fromT?", "+fmtT(r.fromT):""} → ${esc(dayLab(tr,r.to))}${r.toT?", "+fmtT(r.toT):""}</div><div class="acts">${btn("delaway",String(i),"✕")}</div></div>`).join(""))+`<form data-f="away"><label>${t("awayFrom")}<select name="from">${dayOpts(tr,Math.max(m.from,1))}</select></label><label>${t("awayUntil")}<select name="to">${dayOpts(tr,Math.max(m.from,1))}</select></label>${timePick("fromT",t("leftAtLbl"),"")}${timePick("toT",t("backAt"),"")}<button class="main">${t("add")}</button></form>`);awayEdit=null}
- if(memEdit){const m=tr.members.find(x=>x.id===memEdit);if(m)return `<p>${btn("memeditback","","← "+t("back"))}</p>`+card(esc(m.name)+" · "+t("leftTrip"),`<p class="mu">${t("leftNote")}</p><form data-f="memedit"><label>${t("joinDay")}<select name="from">${dayOpts(tr,m.from)}</select></label><label>${t("lastDay")}<select name="to">${dayOpts(tr,m.to<tr.days?m.to:Math.min(tr.days,Math.max(m.from,Math.round((new Date(today()+"T00:00")-new Date(tr.start+"T00:00"))/864e5)+1)))}</select></label>${timePick("leftAt",t("leaveTime"),m.leftAt||(m.to>=tr.days?nowT():""))}<button class="main">${t("leaveBtn")}</button></form>`);memEdit=null}
+ if(awayEdit){const m=tr.members.find(x=>x.id===awayEdit);if(m)return `<p>${btn("awayback","","← "+t("back"))}</p>`+card(esc(m.name)+" · "+t("tempLeave"),`<p class="mu">${t("awayNote")}</p>`+((m.away||[]).map((r,i)=>`<div class="row"><div>${esc(dayLab(tr,r.from))} → ${esc(dayLab(tr,r.to))}</div><div class="acts">${btn("delaway",String(i),"✕")}</div></div>`).join(""))+`<form data-f="away"><label>${t("awayFrom")}<select name="from">${dayOpts(tr,Math.max(m.from,1))}</select></label><label>${t("awayUntil")}<select name="to">${dayOpts(tr,Math.max(m.from,1))}</select></label><button class="main">${t("add")}</button></form>`);awayEdit=null}
+ if(memEdit){const m=tr.members.find(x=>x.id===memEdit);if(m)return `<p>${btn("memeditback","","← "+t("back"))}</p>`+card(esc(m.name)+" · "+t("leftTrip"),`<p class="mu">${t("leftNote")}</p><form data-f="memedit"><label>${t("joinDay")}<select name="from">${dayOpts(tr,m.from)}</select></label><label>${t("lastDay")}<select name="to">${dayOpts(tr,m.to<tr.days?m.to:Math.min(tr.days,Math.max(m.from,Math.round((new Date(today()+"T00:00")-new Date(tr.start+"T00:00"))/864e5)+1)))}</select></label><button class="main">${t("leaveBtn")}</button></form>`);memEdit=null}
  if(memNew)return `<p>${btn("memback","","← "+t("back"))}</p>`+card(t("addMember")+" · "+esc(tr.name),`<form data-f="member">${inp("name",t("mName"))}<label>${t("joinDay")}<select name="from">${dayOpts(tr,1)}</select></label><label>${t("leaveDay")}<select name="to">${dayOpts(tr,tr.days)}</select></label><button class="main">${t("saveBtn")}</button></form>`);
  const{total,per}=tripCalc(tr),M=tr.members,col=i=>PAL[i%PAL.length],pt=m=>per[m.id].shared+per[m.id].own;
  const end=addDays(tr.start,tr.days-1);
- const people=M.length?card(t("perPerson"),M.map((m,i)=>{const p=per[m.id];return`<div style="padding:8px 0;border-top:${i?"1px solid var(--ln)":"0"}"><div class="row" style="border:0;padding:0"><div><span class="dot" style="background:${col(i)}"></span><b style="color:${col(i)};font-size:18px">${esc(m.name)}</b><small>${t("tDay")} ${m.from}–${m.to} · ${attDays(m)} ${t("tDays")}${m.to<tr.days||m.leftAt?` · ${t("leftEarly")}${m.leftAt?" "+fmtT(m.leftAt):""}`:""}${(m.away||[]).length?` · ${ICO.away}${esc(awayTxt(m))}`:""}</small></div><b class="out" style="font-size:18px">${rs(pt(m)/100)}</b></div>`
+ const people=M.length?card(t("perPerson"),M.map((m,i)=>{const p=per[m.id];return`<div style="padding:8px 0;border-top:${i?"1px solid var(--ln)":"0"}"><div class="row" style="border:0;padding:0"><div><span class="dot" style="background:${col(i)}"></span><b style="color:${col(i)};font-size:18px">${esc(m.name)}</b><small>${t("tDay")} ${m.from}–${m.to} · ${attDays(m)} ${t("tDays")}${m.to<tr.days?` · ${t("leftEarly")}`:""}${(m.away||[]).length?` · ${ICO.away}${esc(awayTxt(m))}`:""}</small></div><b class="out" style="font-size:18px">${rs(pt(m)/100)}</b></div>`
    +`<div class="mini"><span>${t("shared")}</span><span>${rs(p.shared/100)}</span></div><div class="mini"><span>${t("own")}</span><span>${rs(p.own/100)}</span></div>`
    +p.rows.map(r=>`<div class="mini"><span>· ${esc(r.n)}</span><span>${rs(r.v/100)}</span></div>`).join("")+`</div>`}).join("")):card("",`<p class="mu">${t("noMembers")}</p>`);
  const charts=M.length&&total?card(t("shareChart"),donutC(M.map((m,i)=>({l:m.name,v:pt(m)/100,c:col(i)}))))
   +card(t("personChart"),vbars(M.map(m=>({l:m.name,p:[[per[m.id].shared/100,"var(--ac)"],[per[m.id].own/100,"#e0a000"]]})),[[t("shared"),"var(--ac)"],[t("own"),"#e0a000"]]))
   +card(t("costByItem"),donutC([...tr.items].sort((a,b)=>b.amount-a.amount).map((x,i)=>({l:x.name,v:x.amount,c:col(i)})))):"";
- const memCard=card(t("members"),M.map((m,i)=>`<div class="row"><div><span class="dot" style="background:${col(i)}"></span><b>${esc(m.name)}</b><small>${esc(dayLab(tr,m.from))} → ${esc(dayLab(tr,m.to))}${m.to<tr.days||m.leftAt?` · <b class="out">${t("leftEarly")}</b>${m.leftAt?" "+fmtT(m.leftAt):""}`:""}${(m.away||[]).length?` · ${ICO.away}${esc(awayTxt(m))}`:""}</small></div><div class="acts">${btn("dmember",m.id,"✕")}</div></div>`).join("")||none())
+ const memCard=card(t("members"),M.map((m,i)=>`<div class="row"><div><span class="dot" style="background:${col(i)}"></span><b>${esc(m.name)}</b><small>${esc(dayLab(tr,m.from))} → ${esc(dayLab(tr,m.to))}${m.to<tr.days?` · <b class="out">${t("leftEarly")}</b>`:""}${(m.away||[]).length?` · ${ICO.away}${esc(awayTxt(m))}`:""}</small></div><div class="acts">${btn("dmember",m.id,"✕")}</div></div>`).join("")||none())
 ;
 
  const expList=card(t("expList"),[...tr.items].sort((a,b)=>a.day-b.day).map(x=>{const names=(x.who||[]).map(id=>M.find(m=>m.id===id)?.name).filter(Boolean);
