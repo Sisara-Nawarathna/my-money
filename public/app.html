@@ -578,7 +578,7 @@ function tripView(){
  const memCard=card(t("members"),M.map((m,i)=>`<div class="row"><div><span class="dot" style="background:${col(i)}"></span><b>${esc(m.name)}</b><small>${stTxt(m)?`<b class="out">${stTxt(m)}</b> · ${fmtDT(m.since)}`:t("statusIn")}</small></div><div class="acts">${btn("dmember",m.id,"✕")}</div></div>`).join("")||none())
 ;
 
- const stlCard="";
+ const stl=anyPaid(tr)?settle(tr):[],stlCard=stl.length?card(t("whoPaysWhom"),stl.map(x=>`<div class="row"><div><b>${esc(x.from)}</b> → <b>${esc(x.to)}</b></div><b>${rs(x.v/100)}</b></div>`).join("")):"";
  const srt=x=>x.at||("0"+pad(x.day||1));
  const expList=card(t("expList"),[...tr.items].sort((a,b)=>srt(a)<srt(b)?-1:1).map(x=>{const names=(x.snap||x.who||[]).map(id=>M.find(m=>m.id===id)?.name).filter(Boolean);
   return`<div class="row"><div>${esc(x.name)}<small>${x.at?fmtDT(x.at):esc(dayLab(tr,x.day))}</small>${x.payer&&M.find(m=>m.id===x.payer)?`<small>${t("paidBy")}: ${esc(M.find(m=>m.id===x.payer).name)}</small>`:""}<small>${x.snap||x.mode==="some"&&names.length?t("chargedTo")+": "+esc(names.join(", ")):t("sharedShort")+" · "+t("tDay")+" "+x.from+"–"+x.to}</small></div><div class="acts"><b>${rs(x.amount)}</b>${btn("dtexp",x.id,"✕")}</div></div>`}).join("")||none());
@@ -678,7 +678,7 @@ function clientPDF(c,share){
 }
 function tripPDF(tr,share){
  const{total,per}=tripCalc(tr),M=tr.members,col=i=>PAL[i%PAL.length],pt=m=>per[m.id].shared+per[m.id].own;
- const people=M.length?`<h2>${t("perPerson")}</h2>`+tbl(anyPaid(tr)?[t("mName"),t("status"),t("amount"),t("paidAmt"),t("balance")]:[t("mName"),t("status"),t("shared"),t("own"),t("amount")],M.map(m=>[esc(m.name),stTxt(m)?esc(stTxt(m)+" · "+fmtDT(m.since)):t("statusIn"),...(anyPaid(tr)?[rs(pt(m)/100),rs(per[m.id].paid/100),`<b>${balOf(per,m)>=0?"":"− "}${rs(Math.abs(balOf(per,m))/100)}</b>`]:[rs(per[m.id].shared/100),rs(per[m.id].own/100),`<b>${rs(pt(m)/100)}</b>`])]))
+ const people=M.length?`<h2>${t("perPerson")}</h2>`+tbl(anyPaid(tr)?[t("mName"),t("status"),t("amount"),t("paidAmt"),t("balance")]:[t("mName"),t("status"),t("shared"),t("own"),t("amount")],M.map(m=>[esc(m.name),stTxt(m)?esc(stTxt(m)+" · "+fmtDT(m.since)):t("statusIn"),...(anyPaid(tr)?[rs(pt(m)/100),rs(per[m.id].paid/100),`<b>${balOf(per,m)>=0?"":"− "}${rs(Math.abs(balOf(per,m))/100)}</b>`]:[rs(per[m.id].shared/100),rs(per[m.id].own/100),`<b>${rs(pt(m)/100)}</b>`])]))+(anyPaid(tr)&&settle(tr).length?`<h2>${t("whoPaysWhom")}</h2>`+tbl([t("sFrom"),t("sTo"),t("amount")],settle(tr).map(x=>[esc(x.from),esc(x.to),`<b>${rs(x.v/100)}</b>`])):"")
   +`<div class="ch"><h2>${t("shareChart")}</h2>${donutC(M.map((m,i)=>({l:m.name,v:pt(m)/100,c:col(i)})))}</div><div class="ch"><h2>${t("personChart")}</h2>${vbars(M.map(m=>({l:m.name,p:[[per[m.id].shared/100,"#1f9d55"],[per[m.id].own/100,"#e0a000"]]})),[[t("shared"),"#1f9d55"],[t("own"),"#e0a000"]])}</div>`:"";
  const nm=x=>(x.snap||x.who||[]).map(id=>M.find(m=>m.id===id)?.name).filter(Boolean).join(", ");
  const items=tr.items.length?`<h2>${t("expList")}</h2>`+tbl([t("dtLbl"),t("item"),t("paidBy"),t("chargedTo"),t("amount")],[...tr.items].sort((a,b)=>(a.at||"0"+pad(a.day||1))<(b.at||"0"+pad(b.day||1))?-1:1).map(x=>[x.at?esc(fmtDT(x.at)):esc(dayLab(tr,x.day)),esc(x.name),esc((M.find(m=>m.id===x.payer)||{}).name||"-"),x.snap||(x.mode==="some"&&nm(x))?esc(nm(x)):`${t("sharedShort")} (${t("tDay")} ${x.from}–${x.to})`,rs(x.amount)]))
