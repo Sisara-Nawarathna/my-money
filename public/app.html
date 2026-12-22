@@ -531,7 +531,7 @@ const expFormCard=tr=>{const M=tr.members;
  const here=M.filter(m=>stOf(m)==="in");
  return card(t("addTExp"),`<form data-f="texp">${pick}<div class="lab">${t("selectName")}</div><div class="chips">${M.map(m=>`<label class="chk"><input type="radio" name="attP" value="${m.id}" ${m.id===attP?"checked":""}><span>${esc(m.name)}${stTxt(m)?`<small class="st ${stOf(m)==="left"?"o":""}">${stTxt(m)}</small>`:""}</span></label>`).join("")}</div>
   <div class="pdfb3">${btn("stleave","",ICO.leave+t("leaveBtn"))}${btn("stawy","",ICO.away+t("tempLeave"))}${btn("stin","",ICO.back+t("backIn"))}</div><p class="mu" style="font-size:12px;margin:0 0 8px">${t("statusNote")}</p>
-  ${inp("name",t("item"))}${inp("amount",t("amount"),"number")}<label>${t("paidBy")}<select name="payer"><option value="">${t("payerNone")}</option>${M.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join("")}</select></label><label>${t("splitMode")}<select name="smode"><option value="all">${t("splitAllNow")}</option><option value="some">${t("splitSome")}</option></select></label>
+  ${inp("name",t("item"))}${inp("amount",t("amount"),"number")}<label>${t("splitMode")}<select name="smode"><option value="all">${t("splitAllNow")}</option><option value="some">${t("splitSome")}</option></select></label>
   <div id="sSome" hidden><div class="mu">${t("pickWho")}</div><div class="chips">${here.map(m=>`<label class="chk"><input type="checkbox" name="who" value="${m.id}"><span>${esc(m.name)}</span></label>`).join("")||`<span class="mu">${t("nobodyHere")}</span>`}</div></div>
   <p class="mu" style="font-size:12px">${ICO.clock}${t("autoStamp")}</p>
   <button class="main">${t("add")}</button></form>`);
