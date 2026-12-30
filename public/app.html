@@ -654,13 +654,13 @@ async function makePDF(title,html){
   return new File([pdf.output("blob")],name+".pdf",{type:"application/pdf"});
  }finally{host.remove()}
 }
-async function deliverPDF(kind,title,html,share){
+async function deliverPDF(title,html,share){
  const btns=[...document.querySelectorAll('[data-a^="pdf"]')],old=btns.map(b=>b.textContent);
  btns.forEach(b=>{b.disabled=true;b.textContent="…"});
- const key=kind+"|"+(share?1:0)+"|"+html.length+"|"+title;
+ const key=[title,today(),S.lang,html].join("|"); // the full content, so any changed amount makes a new file
  try{
-  let file=pdfCache&&pdfCache.key.startsWith(kind+"|"+(share?1:0)+"|"+html.length)&&pdfCache.title===title?pdfCache.file:null;
-  if(!file){file=await makePDF(title,html);pdfCache={key,title,file}}
+  let file=pdfCache&&pdfCache.key===key?pdfCache.file:null;
+  if(!file){file=await makePDF(title,html);pdfCache={key,file}}
   if(share&&navigator.canShare&&navigator.canShare({files:[file]})){
    try{await navigator.share({files:[file],title})}
    catch(e){if(e&&e.name==="NotAllowedError")alert(t("pdfAgain"));else if(!e||e.name!=="AbortError")throw e}
@@ -670,7 +670,7 @@ async function deliverPDF(kind,title,html,share){
  }catch(e){alert(t("pdfFail"))}
  finally{btns.forEach((b,i)=>{b.disabled=false;b.textContent=old[i]})}
 }
-const doPrint=(title,html,share)=>deliverPDF(share?"s":"d",title,html,share);
+const doPrint=(title,html,share)=>deliverPDF(title,html,share);
 const tbl=(head,rows)=>{const isN=r=>/^(-?Rs\.)/.test(String(r).replace(/<[^>]*>/g,"")),num=head.map((_,i)=>i>0&&rows.some(r=>isN(r[i])));return`<table><thead><tr>${head.map((h,i)=>`<th class="${num[i]?"n":""}">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${num[i]?"n":""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`};
 function clientPDF(c,share){
  const col=okHex(person(c.key)?.color)?person(c.key).color:"#111",ev=d=>esc(d.event||t("noEvent"));
