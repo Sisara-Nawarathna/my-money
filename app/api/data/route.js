@@ -9,8 +9,11 @@ const noStore = { headers: { "Cache-Control": "no-store" } };
 export async function GET(req) {
   const user = authedUser(req);
   if (!user) return NextResponse.json({ error: "login" }, { status: 401 });
+  // only trust the phone's revision if it is for the signed-in account
+  const q = req.nextUrl.searchParams;
+  const known = q.get("user") === user ? q.get("rev") || "" : "";
   try {
-    return NextResponse.json({ ...(await load(user)), user }, noStore);
+    return NextResponse.json({ ...(await load(user, known)), user }, noStore);
   } catch {
     return NextResponse.json({ error: "database" }, { status: 500 });
   }
