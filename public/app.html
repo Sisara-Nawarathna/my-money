@@ -38,8 +38,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 .logo{flex:none;width:40px;height:40px;border-radius:13px;background:var(--ink);color:var(--inkfg);display:grid;place-items:center}
 h1{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:0;white-space:nowrap}
 .hctl{display:flex;align-items:center;gap:8px}
-@media(max-width:480px){.sync{max-width:34px;overflow:hidden;padding:7px 0 7px 9px}.brand h1{font-size:19px}.hctl{gap:6px}}
-.sync{display:inline-flex;align-items:center;font-size:12px;font-weight:600;color:var(--mu);background:var(--tile);border:1px solid var(--glass-b);border-radius:999px;padding:7px 11px;white-space:nowrap}
+@media(max-width:480px){.hctl .sync{width:38px;height:38px;padding:0;justify-content:center}.sync span{display:none}.brand h1{font-size:19px}.hctl{gap:6px}}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--mu);background:var(--tile);border:1px solid var(--glass-b);border-radius:999px;padding:7px 11px;white-space:nowrap}
+.sync.ok{color:var(--ac)}.sync.off{color:var(--bad)}
 button{font:inherit;font-weight:600;font-size:15px;color:var(--tx);background:var(--sheet);border:1px solid var(--glass-b);border-radius:999px;padding:10px 16px;min-width:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
 button:active{transform:scale(.97)}
 .ibtn{width:44px;height:44px;padding:0;display:grid;place-items:center;flex:none}
@@ -174,7 +175,7 @@ nav span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowra
 </style>
 </head>
 <body>
-<header><div class="brand"><span class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18V7l7 7 7-7v11"/></svg></span><div style="min-width:0"><h1 id="title"></h1><span id="who" class="who"></span></div></div><div class="hctl"><span id="sync" class="sync"></span><button id="theme" type="button" class="ibtn"></button><button id="lang" type="button"></button></div></header>
+<header><div class="brand"><span class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18V7l7 7 7-7v11"/></svg></span><div style="min-width:0"><h1 id="title"></h1><span id="who" class="who"></span></div></div><div class="hctl"><span id="sync" class="sync" role="status"></span><button id="theme" type="button" class="ibtn"></button><button id="lang" type="button"></button></div></header>
 <main id="app"></main>
 <div id="login">
 <form id="loginForm" class="card" style="width:100%;max-width:360px;margin:0"><h2 id="loginTitle" style="font-size:22px"></h2>
@@ -240,7 +241,8 @@ const saveSY=()=>{try{localStorage.setItem(SYKEY,JSON.stringify(SY))}catch(e){}}
 let syncState="wait",pushTimer=0,busy=false,ver=0;
 const hasData=()=>["tx","dues","goals","plan","staff","work","people","trips","events"].some(k=>(S[k]||[]).length);
 const api=async(m,p,b)=>{const r=await fetch(p,{method:m,headers:b?{"content-type":"application/json"}:{},body:b?JSON.stringify(b):undefined,credentials:"same-origin"});let j={};try{j=await r.json()}catch(e){}return{s:r.status,j}};
-function paintSync(){const e=$("sync");if(!e)return;e.textContent=({ok:"☁✓",saving:"☁…",off:"☁✕",wait:"☁"}[syncState])+" "+t({ok:"syncOk",saving:"syncing",off:"syncOff",wait:"syncWait"}[syncState])}
+const CLOUD='<path d="M7 19a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 9.5 4.8 4.8 0 0 1 17.5 19z"/>',SYI={ok:CLOUD+'<path d="M9 13.8l2.2 2.2 4-4.2"/>',off:CLOUD+'<path d="M3.5 3.5l17 17"/>',saving:CLOUD+'<path d="M12 16.5v-5M9.8 13.4 12 11.2l2.2 2.2"/>',wait:CLOUD+'<path d="M9 14.5h.01M12 14.5h.01M15 14.5h.01"/>'};
+function paintSync(){const e=$("sync");if(!e)return;const st=navigator.onLine===false?"off":syncState,l=t({ok:"syncOk",saving:"syncing",off:"syncOff",wait:"syncWait"}[st]);e.className="sync "+st;e.title=l;e.innerHTML=IC(SYI[st],22)+`<span>${esc(l)}</span>`;e.setAttribute("aria-label",l)}
 function showLogin(msg){const l=$("login");l.style.display="flex";$("loginTitle").textContent=t("login");$("un").placeholder=t("username");$("un").setAttribute("aria-label",t("username"));$("userHint").textContent=t("userHint");$("pw").placeholder=t("password");$("pw").setAttribute("aria-label",t("password"));$("loginBtn").textContent=t("login");$("loginErr").textContent=msg||"";try{const u=new URLSearchParams(location.search).get("u");if(u&&!$("un").value)$("un").value=u.slice(0,32)}catch(e){}setTimeout(()=>($("un").value?$("pw"):$("un")).focus(),50)}
 const hideLogin=()=>{$("login").style.display="none"};
 function switchUser(u){
@@ -869,7 +871,8 @@ document.addEventListener("click",e=>{
 });
 render();
 syncNow();
-addEventListener("online",()=>SY.dirty?pushOnly():syncNow());
+addEventListener("online",()=>{paintSync();SY.dirty?pushOnly():syncNow()});
+addEventListener("offline",paintSync);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)SY.dirty?pushOnly():syncNow()});
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("/sw.js");
 </script>
